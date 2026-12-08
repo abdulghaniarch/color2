@@ -1328,7 +1328,7 @@ textarea.text-input {
                 class="btn btn-secondary btn-sm"
                 id="refresh-btn"
                 type="button"
-                title="Re-read all published Google Sheet / CSV links and update the refresh date"
+                title="Re-read all published Google Sheet / CSV links and update the last modified date"
               >
                 Refresh data
               </button>
@@ -2468,38 +2468,38 @@ function findDidYouMean(raw) {
   return scored.slice(0, 3).map(s => s.name);
 }
 
-/* ---------------- DOM Controls & Refresh Timestamp ---------------- */
+/* ---------------- DOM Controls & Last Modified Timestamp ---------------- */
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'nuorder_csv_sources_v2';
 const LEGACY_STORAGE_KEY = 'nuorder_csv_sources';
-const LAST_REFRESH_KEY = 'color_lookup_last_refresh_iso';
+const LAST_MODIFIED_KEY = 'color_lookup_last_refresh_iso';
 
 let lastSingle = null;
 let lastBatchRows = [];
 let activeSuggestIdx = -1;
 let currentSuggestions = [];
 
-function recordRefreshTimestamp() {
-  const nowIso = new Date().toISOString();
+function recordLastModifiedTimestamp(isoString) {
+  const tsIso = isoString || new Date().toISOString();
   try {
-    localStorage.setItem(LAST_REFRESH_KEY, nowIso);
+    localStorage.setItem(LAST_MODIFIED_KEY, tsIso);
   } catch (e) {}
-  renderRefreshAttribution(nowIso);
+  renderLastModifiedAttribution(tsIso);
 }
 
-function renderRefreshAttribution(isoOverride) {
+function renderLastModifiedAttribution(isoOverride) {
   let iso = isoOverride;
   if (!iso) {
     try {
-      iso = localStorage.getItem(LAST_REFRESH_KEY);
+      iso = localStorage.getItem(LAST_MODIFIED_KEY);
     } catch (e) {}
   }
   let dt = iso ? new Date(iso) : new Date();
   if (Number.isNaN(dt.getTime())) dt = new Date();
   if (!iso) {
     try {
-      localStorage.setItem(LAST_REFRESH_KEY, dt.toISOString());
+      localStorage.setItem(LAST_MODIFIED_KEY, dt.toISOString());
     } catch (e) {}
   }
 
@@ -2514,8 +2514,8 @@ function renderRefreshAttribution(isoOverride) {
   });
 
   const el = $('status-right');
-  el.textContent = `Updated by Abdul · ${formattedDate}`;
-  el.title = `Last refreshed: ${formattedFull}`;
+  el.textContent = `Last modified by Abdul · ${formattedDate}`;
+  el.title = `Last modified: ${formattedFull}`;
 }
 
 /* --- Tabs --- */
@@ -3030,7 +3030,6 @@ $('admin-toggle-btn').addEventListener('click', () => {
   errEl.textContent = '';
 
   if (isAdminUnlocked) {
-    // Re-lock immediately
     isAdminUnlocked = false;
     try {
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
@@ -3038,7 +3037,6 @@ $('admin-toggle-btn').addEventListener('click', () => {
     $('source-msg').textContent = '';
     applyAdminLockState();
   } else {
-    // Open masked passcode prompt inline
     $('admin-toggle-btn').hidden = true;
     $('admin-pass-form').hidden = false;
     $('admin-pass-input').value = '';
@@ -3114,7 +3112,6 @@ function normalizePublishedCsvUrl(rawUrl) {
     }
     return trimmed;
   } catch (e) {
-    // Allow relative CSV paths such as ./dump.csv or dump.csv hosted in the same repo
     return trimmed;
   }
 }
@@ -3320,7 +3317,6 @@ function renderSourcesList() {
       : `${src.count.toLocaleString()} colors · Active`;
     li.appendChild(meta);
 
-    // Public users NEVER see Remove buttons; unlocked admins can remove non-locked custom sources
     if (isAdminUnlocked && !src.locked) {
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
@@ -3332,7 +3328,7 @@ function renderSourcesList() {
         saveSourcesToStorage();
         rebuildDualLookupIndexes();
         renderSourcesList();
-        recordRefreshTimestamp();
+        recordLastModifiedTimestamp();
       });
       li.appendChild(removeBtn);
     }
@@ -3356,6 +3352,15 @@ async function fetchSource(src) {
   try {
     const res = await fetch(src.url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const headerLastMod = res.headers ? res.headers.get('Last-Modified') : null;
+    if (headerLastMod) {
+      const parsedMod = new Date(headerLastMod);
+      if (!Number.isNaN(parsedMod.getTime())) {
+        src.lastModifiedIso = parsedMod.toISOString();
+      }
+    }
+
     const text = await res.text();
 
     if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
@@ -3438,7 +3443,7 @@ async function refreshAllSources() {
     await Promise.all(customSources.map(fetchSource));
   }
   rebuildDualLookupIndexes();
-  recordRefreshTimestamp();
+  recordLastModifiedTimestamp();
   btn.disabled = false;
   btn.textContent = 'Refresh data';
 }
@@ -3484,7 +3489,7 @@ $('source-add').addEventListener('click', async () => {
 
   await fetchSource(srcObj);
   rebuildDualLookupIndexes();
-  recordRefreshTimestamp();
+  recordLastModifiedTimestamp();
 
   if (srcObj.status === 'ready') {
     msg.textContent = `Added ${srcObj.count.toLocaleString()} colors from "${srcObj.name}". Both built-in engine and sheet lookup are active.`;
@@ -3515,7 +3520,7 @@ $('refresh-btn').addEventListener('click', refreshAllSources);
   }));
   applyAdminLockState();
   rebuildDualLookupIndexes();
-  renderRefreshAttribution();
+  renderLastModifiedAttribution();
   if (customSources.length > 0) {
     refreshAllSources();
   }
