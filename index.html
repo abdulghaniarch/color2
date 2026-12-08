@@ -274,9 +274,11 @@ textarea.text-input {
   color: var(--subtle);
 }
 
-.search-field input:disabled {
+.search-field input:disabled,
+.text-input:disabled {
   background: var(--surface-2);
   color: var(--subtle);
+  cursor: not-allowed;
 }
 
 .clear-btn {
@@ -586,8 +588,8 @@ textarea.text-input {
 }
 
 .btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -795,7 +797,7 @@ textarea.text-input {
   margin: 0.75rem 0 0;
 }
 
-/* --- sources tab --- */
+/* --- sources tab & admin lock --- */
 
 .sources-toolbar {
   display: flex;
@@ -826,7 +828,7 @@ textarea.text-input {
 
 .source-list {
   list-style: none;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -889,6 +891,92 @@ textarea.text-input {
   color: var(--danger);
 }
 
+.admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.835rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.lock-badge svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+.lock-badge.is-unlocked {
+  color: var(--success);
+}
+
+.admin-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.admin-pass-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.admin-pass-form[hidden] {
+  display: none;
+}
+
+.admin-pass-input {
+  width: 175px;
+  padding: 0.34rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.admin-err {
+  width: 100%;
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* Greyed-out public restriction wrapper */
+.source-restricted {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: opacity 0.18s ease, filter 0.18s ease, background-color 0.18s ease;
+}
+
+.source-restricted.is-locked {
+  opacity: 0.46;
+  filter: grayscale(1);
+  background: var(--surface-2);
+  pointer-events: none;
+  user-select: none;
+}
+
 .source-add-grid {
   display: grid;
   grid-template-columns: minmax(140px, 210px) 1fr auto;
@@ -945,6 +1033,9 @@ textarea.text-input {
     flex-direction: column;
     align-items: stretch;
   }
+  .admin-pass-input {
+    width: 100%;
+  }
   .batch-table {
     font-size: 0.85rem;
   }
@@ -985,6 +1076,9 @@ textarea.text-input {
 .batch-table td.col-status,
 .split-hint,
 .src-name,
+.admin-bar,
+.lock-badge,
+.admin-err,
 .site-footer {
   -webkit-user-select: none;
   user-select: none;
@@ -1243,39 +1337,89 @@ textarea.text-input {
 
           <ul id="source-list" class="source-list"></ul>
 
-          <label class="field-label" for="source-url">Add a published Google Sheet or CSV link</label>
-          <div class="source-add-grid">
-            <input
-              id="source-label"
-              class="text-input"
-              type="text"
-              autocomplete="off"
-              placeholder="Source name (optional)"
-              aria-label="Source name"
-            />
-            <input
-              id="source-url"
-              class="text-input"
-              type="url"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv"
-              aria-label="Published Google Sheet or CSV URL"
-            />
-            <button class="btn btn-primary" id="source-add" type="button">
-              Add source
-            </button>
+          <!-- Admin restriction bar -->
+          <div class="admin-bar">
+            <span id="lock-badge" class="lock-badge">
+              <svg id="lock-icon-closed" viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="4" y="9" width="12" height="8" rx="2" />
+                <path d="M7 9V6a3 3 0 0 1 6 0v3" />
+              </svg>
+              <svg id="lock-icon-open" viewBox="0 0 20 20" aria-hidden="true" hidden>
+                <rect x="4" y="9" width="12" height="8" rx="2" />
+                <path d="M7 9V6a3 3 0 0 1 5.6-1.5" />
+              </svg>
+              <span id="lock-status-text">Restricted · Source management is locked for public users</span>
+            </span>
+
+            <div class="admin-controls">
+              <button
+                class="btn btn-secondary btn-sm"
+                id="admin-toggle-btn"
+                type="button"
+              >
+                Admin unlock
+              </button>
+
+              <div id="admin-pass-form" class="admin-pass-form" hidden>
+                <input
+                  id="admin-pass-input"
+                  class="text-input admin-pass-input"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="Enter admin passcode"
+                  aria-label="Admin passcode"
+                />
+                <button class="btn btn-primary btn-sm" id="admin-submit-btn" type="button">
+                  Unlock
+                </button>
+                <button class="btn btn-secondary btn-sm" id="admin-cancel-btn" type="button">
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <p id="admin-err" class="admin-err" hidden role="alert"></p>
           </div>
 
-          <p id="source-msg" class="status" role="status" aria-live="polite"></p>
+          <!-- Greyed-out restricted Add Source container (disabled by default for general public) -->
+          <div id="source-restricted" class="source-restricted is-locked" aria-disabled="true">
+            <label class="field-label" for="source-url">Add a published Google Sheet or CSV link</label>
+            <div class="source-add-grid">
+              <input
+                id="source-label"
+                class="text-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Source name (optional)"
+                aria-label="Source name"
+                disabled
+              />
+              <input
+                id="source-url"
+                class="text-input"
+                type="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv"
+                aria-label="Published Google Sheet or CSV URL"
+                disabled
+              />
+              <button class="btn btn-primary" id="source-add" type="button" disabled>
+                Add source
+              </button>
+            </div>
 
-          <p class="help batch-note">
-            Supports Google Sheets <strong>Publish to web (CSV or Web page links)</strong>
-            and direct CSV URLs. Recognized columns include <strong>COLOR</strong>,
-            <strong>Correct Customer Facing Color</strong> (or <strong>Customer Facing Color</strong> /
-            <strong>Notes 2</strong>), and <strong>Updated Color Family</strong> (or
-            <strong>Color Family</strong>).
-          </p>
+            <p id="source-msg" class="status" role="status" aria-live="polite"></p>
+
+            <p class="help batch-note">
+              Supports Google Sheets <strong>Publish to web (CSV or Web page links)</strong>,
+              same-folder CSV files (e.g. <code>./dump.csv</code>), and direct CSV URLs.
+              Recognized columns include <strong>COLOR</strong>,
+              <strong>Correct Customer Facing Color</strong> (or <strong>Customer Facing Color</strong> /
+              <strong>Notes 2</strong>), and <strong>Updated Color Family</strong> (or
+              <strong>Color Family</strong>).
+            </p>
+          </div>
         </section>
       </div>
     </main>
@@ -1286,12 +1430,86 @@ textarea.text-input {
 
     <script>
 /* ============================================================
-   PRE-CONFIGURED PUBLISHED SOURCES (OPTIONAL)
-   Add permanent published Google Sheet CSV URLs here if you want
-   them loaded automatically for everyone opening this file:
-   e.g. { name: 'Master Color Sheet', url: 'https://docs.google.com/spreadsheets/d/e/.../pub?output=csv' }
+   PERMANENT LOCKED SOURCES FOR ALL USERS (OPTIONAL)
+   Paste your master CSV link or same-repo CSV filename here with
+   locked: true so every visitor gets it automatically and nobody
+   can ever remove it:
+   {
+     name: 'Master Color Catalog',
+     url: 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?output=csv',
+     locked: true
+   }
    ============================================================ */
 const PRECONFIGURED_SOURCES = [];
+
+/* ============================================================
+   ADMIN PASSCODE LOCK (SHA-256 HASH ONLY — NO PLAINTEXT STORED)
+   ============================================================ */
+const ADMIN_PASSCODE_HASH = '61faf58f5835728c9e970b5cfe729dd56e91b4cd4a6c7191a3a870720e677f82';
+const ADMIN_SESSION_KEY = 'color_lookup_admin_unlocked';
+
+let isAdminUnlocked = (() => {
+  try {
+    return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+})();
+
+/* Computes SHA-256 hex digest using Web Crypto API with a pure-JS fallback
+   so admin unlock works identically on https://, localhost, and local file:/// */
+async function sha256Hex(str) {
+  if (window.crypto && window.crypto.subtle) {
+    try {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {}
+  }
+
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+  const bytes = [...new TextEncoder().encode(str)];
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  for (let s = 56; s >= 0; s -= 8) bytes.push(Math.floor(bitLen / Math.pow(2, s)) & 0xff);
+
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  for (let i = 0; i < bytes.length; i += 64) {
+    const W = new Array(64);
+    for (let t = 0; t < 16; t++) {
+      W[t] = (bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3];
+    }
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+      const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + temp1) | 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+    }
+    const step = [a, b, c, d, e, f, g, h];
+    H = H.map((v, idx) => (v + step[idx]) | 0);
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
 
 /* ============================================================
    COLOR INTELLIGENCE ENGINE + PUBLISHED SOURCE DUAL PIPELINE
@@ -1306,7 +1524,7 @@ const NOISE_WORDS = new Set([
   'LENS','LENSES','FRAME','FRAMES','CLIP'
 ]);
 
-/* 2-letter prepositions & connectors kept intact so phrases like "TESTA DI MORO" and "AND" work. */
+/* 2-letter prepositions & connectors kept intact so phrases like "TESTA DI MORO" work. */
 const CONNECTOR_WORDS = new Set(['DI','DE','DA','LA','LE','DU','OF']);
 
 /* Shortforms, vendor abbreviations, typos, and multilingual mappings (keys MUST be UPPERCASE). */
@@ -1885,7 +2103,6 @@ function senseFacing(raw, expandedLog) {
     }
   }
 
-  // Pick highest-specificity match within each family/overlapping phrase first
   candidates.sort((a, b) => b.score - a.score || b.term.length - a.term.length || a.pos - b.pos);
 
   const uniqueMatches = [];
@@ -1946,7 +2163,7 @@ function senseFacing(raw, expandedLog) {
 
 function processColorRules(rawInput) {
   if (!rawInput || !rawInput.trim()) {
-    return { facing: '—', family: '—', confidence: 0, charLen: 0, detected: 'none' };
+    return { facing: '—', family: '—', confidence: 0, charLen: 0, detected: 'none', candidates: [] };
   }
 
   const original = rawInput.trim();
@@ -1958,12 +2175,14 @@ function processColorRules(rawInput) {
   let family = familyFromFacing(facing);
   let confidence = 70;
   let detected = 'legacy fallback';
+  let candidates = [];
 
   if (sense) {
     facing = sense.facing;
     family = sense.family;
     confidence = sense.confidence;
     detected = 'built-in engine';
+    candidates = sense.candidates || [];
   } else if (legacy !== '—') {
     confidence = 80;
   }
@@ -1978,7 +2197,8 @@ function processColorRules(rawInput) {
     family,
     confidence,
     charLen: facing === '—' ? 0 : facing.length,
-    detected
+    detected,
+    candidates
   };
 }
 
@@ -2009,10 +2229,9 @@ const KNOWN_RAW_STEMS = new Set(KNOWN_VOCAB_WORDS);
    DUAL-PIPELINE: PUBLISHED DATA SOURCES + BUILT-IN ENGINE
    ============================================================ */
 
-// Indexed maps built from all active published Google Sheets / CSV sources
-const exactSourceMap = new Map();     // cleanPunctuation(rawColor) -> entry
-const strippedSourceMap = new Map();  // cleanPunctuation(stripNoise(rawColor)) -> entry
-let sourceSuggestPool = [];           // array of { raw, facing, family, sourceName } for autocomplete
+const exactSourceMap = new Map();
+const strippedSourceMap = new Map();
+let sourceSuggestPool = [];
 
 function lookupInDataSources(rawInput) {
   if (exactSourceMap.size === 0 && strippedSourceMap.size === 0) return null;
@@ -2022,7 +2241,6 @@ function lookupInDataSources(rawInput) {
     return { ...exactSourceMap.get(exactKey), matchKind: 'exact' };
   }
 
-  // Run Built-in Engine noise-stripping & abbreviation expansion, then check Data Sources
   const stripped = stripNoise(rawInput);
   const strippedKey = cleanPunctuation(stripped.toLowerCase());
   if (strippedKey) {
@@ -2033,7 +2251,6 @@ function lookupInDataSources(rawInput) {
       return { ...strippedSourceMap.get(strippedKey), matchKind: 'stripped' };
     }
 
-    // Check if leading Built-in Engine modifier (e.g., "Dark", "Light", "Vintage") precedes a Data Source color
     const words = strippedKey.split(/\s+/);
     if (words.length >= 2 && MODIFIERS[words[0]]) {
       const restKey = words.slice(1).join(' ');
@@ -2053,7 +2270,6 @@ function lookupInDataSources(rawInput) {
     }
   }
 
-  // Check multi-part vendor strings (e.g., "ABACO BLUE / WHT") combining Data Source + Built-in Engine
   if (/[\/&+]/.test(rawInput)) {
     const parts = rawInput.split(/[\/&+]+/).map(p => p.trim()).filter(Boolean);
     if (parts.length >= 2 && parts.length <= 3) {
@@ -2098,16 +2314,13 @@ function lookupInDataSources(rawInput) {
 
 /* Evaluates every color through BOTH Published Data Sources AND the Built-in Color Engine. */
 function evaluateVendorColor(rawInput) {
-  // 1. Always run Built-in Color Intelligence Engine
   const engineRes = processColorRules(rawInput);
   const words = cleanPunctuation(engineRes.facing.toLowerCase()).split(/\s+/).filter(Boolean);
   const allWordsKnown = words.length > 0 && words.every(w => KNOWN_VOCAB_WORDS.has(w));
   const engineConfident = engineRes.facing !== '—' && engineRes.family !== 'Other' && (engineRes.confidence >= 90 || allWordsKnown);
 
-  // 2. Always query Published Data Sources
   const sourceHit = lookupInDataSources(rawInput);
 
-  // 3. Merge & cross-validate Data Source + Built-in Engine outputs
   if (sourceHit) {
     let facing = sanitizeCustomerFacing(sourceHit.facing);
     if (facing === '—' && engineRes.facing !== '—') {
@@ -2125,7 +2338,6 @@ function evaluateVendorColor(rawInput) {
       !/\b(multi|multicolor|rainbow|tie dye|combo)\b/i.test(facing) &&
       (engineRes.candidates ? engineRes.candidates.length < 3 : true)
     ) {
-      // Check if facing genuinely contains 3+ distinct color families; if not, upgrade legacy Multi default
       const checkSense = senseFacing(facing, []);
       if (checkSense && (!checkSense.candidates || checkSense.candidates.length <= 2) && checkSense.family !== 'Multi') {
         family = checkSense.family;
@@ -2144,7 +2356,6 @@ function evaluateVendorColor(rawInput) {
     };
   }
 
-  // 4. Built-in Engine resolution when color is not in published sheets
   return {
     facing: engineRes.facing,
     family: engineRes.family,
@@ -2240,7 +2451,6 @@ function findDidYouMean(raw) {
     }
   }
 
-  // Also check top loaded Data Source entries of similar length
   const maxCheck = Math.min(sourceSuggestPool.length, 25000);
   for (let i = 0; i < maxCheck; i++) {
     const entry = sourceSuggestPool[i];
@@ -2387,7 +2597,6 @@ function updateSuggestions(rawQuery) {
   const matches = [];
   const seenKeys = new Set();
 
-  // 1. Search Published Data Sources first (prefix matches, then substring matches)
   for (let i = 0; i < sourceSuggestPool.length && matches.length < 6; i++) {
     const item = sourceSuggestPool[i];
     if (item.key.startsWith(q) && item.key !== q && !seenKeys.has(item.key)) {
@@ -2405,7 +2614,6 @@ function updateSuggestions(rawQuery) {
     }
   }
 
-  // 2. Search Built-in Engine Canonical Vocabulary
   for (const item of CANONICAL_POOL) {
     if (matches.length >= 8) break;
     const k = item.raw.toLowerCase();
@@ -2425,7 +2633,7 @@ function updateSuggestions(rawQuery) {
   const ul = $('suggest');
   ul.innerHTML = '';
 
-  matches.forEach((m, idx) => {
+  matches.forEach(m => {
     const li = document.createElement('li');
     li.className = 'suggest-item';
     li.setAttribute('role', 'option');
@@ -2774,9 +2982,115 @@ $('download-csv').addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
-/* ---------------- Data Sources Management ---------------- */
+/* ---------------- Data Sources & Admin Restriction ---------------- */
 
 let customSources = [];
+
+function applyAdminLockState() {
+  const restrictedBox = $('source-restricted');
+  const badge = $('lock-badge');
+  const closedIcon = $('lock-icon-closed');
+  const openIcon = $('lock-icon-open');
+  const statusText = $('lock-status-text');
+  const toggleBtn = $('admin-toggle-btn');
+  const passForm = $('admin-pass-form');
+  const errEl = $('admin-err');
+
+  restrictedBox.classList.toggle('is-locked', !isAdminUnlocked);
+  restrictedBox.setAttribute('aria-disabled', String(!isAdminUnlocked));
+
+  $('source-label').disabled = !isAdminUnlocked;
+  $('source-url').disabled = !isAdminUnlocked;
+  $('source-add').disabled = !isAdminUnlocked;
+
+  badge.classList.toggle('is-unlocked', isAdminUnlocked);
+  closedIcon.hidden = isAdminUnlocked;
+  openIcon.hidden = !isAdminUnlocked;
+
+  if (isAdminUnlocked) {
+    statusText.textContent = 'Admin unlocked · You can add or remove custom sources';
+    toggleBtn.textContent = 'Lock';
+    toggleBtn.hidden = false;
+    passForm.hidden = true;
+    errEl.hidden = true;
+    errEl.textContent = '';
+  } else {
+    statusText.textContent = 'Restricted · Source management is locked for public users';
+    toggleBtn.textContent = 'Admin unlock';
+    toggleBtn.hidden = false;
+    passForm.hidden = true;
+  }
+
+  renderSourcesList();
+}
+
+$('admin-toggle-btn').addEventListener('click', () => {
+  const errEl = $('admin-err');
+  errEl.hidden = true;
+  errEl.textContent = '';
+
+  if (isAdminUnlocked) {
+    // Re-lock immediately
+    isAdminUnlocked = false;
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch (e) {}
+    $('source-msg').textContent = '';
+    applyAdminLockState();
+  } else {
+    // Open masked passcode prompt inline
+    $('admin-toggle-btn').hidden = true;
+    $('admin-pass-form').hidden = false;
+    $('admin-pass-input').value = '';
+    $('admin-pass-input').focus();
+  }
+});
+
+$('admin-cancel-btn').addEventListener('click', () => {
+  $('admin-pass-input').value = '';
+  $('admin-pass-form').hidden = true;
+  $('admin-toggle-btn').hidden = false;
+  $('admin-err').hidden = true;
+  $('admin-err').textContent = '';
+});
+
+async function verifyAdminPasscode() {
+  const candidate = $('admin-pass-input').value.trim();
+  const errEl = $('admin-err');
+
+  if (!candidate) {
+    errEl.textContent = 'Enter the admin passcode to unlock source management.';
+    errEl.hidden = false;
+    $('admin-pass-input').focus();
+    return;
+  }
+
+  const digest = await sha256Hex(candidate);
+  if (digest === ADMIN_PASSCODE_HASH) {
+    isAdminUnlocked = true;
+    try {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+    } catch (e) {}
+    $('admin-pass-input').value = '';
+    applyAdminLockState();
+    $('source-url').focus();
+  } else {
+    errEl.textContent = 'Incorrect admin passcode.';
+    errEl.hidden = false;
+    $('admin-pass-input').select();
+  }
+}
+
+$('admin-submit-btn').addEventListener('click', verifyAdminPasscode);
+$('admin-pass-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    verifyAdminPasscode();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    $('admin-cancel-btn').click();
+  }
+});
 
 /* Automatically converts Google Sheets "Publish to web" HTML links or regular Sheet links into CSV export endpoints */
 function normalizePublishedCsvUrl(rawUrl) {
@@ -2785,13 +3099,11 @@ function normalizePublishedCsvUrl(rawUrl) {
   try {
     const u = new URL(trimmed);
     if (u.hostname.includes('docs.google.com') && u.pathname.includes('/spreadsheets/')) {
-      // Case 1: Published link (/spreadsheets/d/e/2PACX-.../pubhtml or /pub)
       if (u.pathname.includes('/d/e/')) {
         u.pathname = u.pathname.replace(/\/pubhtml\/?$/i, '/pub');
         u.searchParams.set('output', 'csv');
         return u.toString();
       }
-      // Case 2: Standard Google Sheet share/edit link (/spreadsheets/d/<ID>/edit#gid=0)
       const idMatch = u.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
       if (idMatch && !u.pathname.endsWith('/export')) {
         const sheetId = idMatch[1];
@@ -2802,6 +3114,7 @@ function normalizePublishedCsvUrl(rawUrl) {
     }
     return trimmed;
   } catch (e) {
+    // Allow relative CSV paths such as ./dump.csv or dump.csv hosted in the same repo
     return trimmed;
   }
 }
@@ -2810,7 +3123,6 @@ function loadSavedSources() {
   const saved = [];
   const seenUrls = new Set();
 
-  // 1. Preconfigured permanent sources
   for (const item of PRECONFIGURED_SOURCES) {
     if (!item || !item.url) continue;
     const normUrl = normalizePublishedCsvUrl(item.url);
@@ -2819,12 +3131,11 @@ function loadSavedSources() {
       saved.push({
         name: item.name || `Published Sheet ${saved.length + 1}`,
         url: normUrl,
-        locked: Boolean(item.locked)
+        locked: item.locked !== false
       });
     }
   }
 
-  // 2. User-added sources in localStorage (v2 object format + backwards compatibility with legacy string array)
   try {
     const rawV2 = localStorage.getItem(STORAGE_KEY);
     if (rawV2) {
@@ -2996,8 +3307,8 @@ function renderSourcesList() {
 
     const urlSpan = document.createElement('span');
     urlSpan.className = 'src-url';
-    urlSpan.textContent = src.url;
-    urlSpan.title = src.url;
+    urlSpan.textContent = isAdminUnlocked ? src.url : 'Protected published color catalog';
+    if (isAdminUnlocked) urlSpan.title = src.url;
     li.appendChild(urlSpan);
 
     const meta = document.createElement('span');
@@ -3009,12 +3320,14 @@ function renderSourcesList() {
       : `${src.count.toLocaleString()} colors · Active`;
     li.appendChild(meta);
 
-    if (!src.locked) {
+    // Public users NEVER see Remove buttons; unlocked admins can remove non-locked custom sources
+    if (isAdminUnlocked && !src.locked) {
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.className = 'btn btn-secondary btn-sm';
       removeBtn.textContent = 'Remove';
       removeBtn.addEventListener('click', () => {
+        if (!isAdminUnlocked) return;
         customSources.splice(idx, 1);
         saveSourcesToStorage();
         rebuildDualLookupIndexes();
@@ -3046,7 +3359,7 @@ async function fetchSource(src) {
     const text = await res.text();
 
     if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
-      throw new Error('Link returned an HTML page instead of CSV. Make sure the Google Sheet is published to the web as CSV.');
+      throw new Error('Link returned an HTML sign-in/web page instead of CSV. Ensure "Restrict access" is unchecked in Google Sheets Publish to web.');
     }
 
     const rows = parseCsv(text);
@@ -3058,14 +3371,12 @@ async function fetchSource(src) {
       ['color', 'vendor color', 'vendor_color', 'raw color', 'raw_color', 'raw_input', 'supplier color', 'original color']
     ]);
 
-    // Prioritizes "Correct Customer Facing Color" (Col D) -> "Customer Facing Color" -> "Notes 2" (Col B)
     const facingIdx = findColumnByPriority(headers, [
       ['correct customer facing color', 'updated customer facing color', 'final customer facing color'],
       ['customer facing color', 'customer_facing_color', 'customer-facing color', 'facing color', 'facing', 'clean color'],
       ['notes 2', 'notes2', 'notes']
     ]);
 
-    // Prioritizes "Updated Color Family" (Col E) -> "Color Family" (Col C)
     const famIdx = findColumnByPriority(headers, [
       ['updated color family', 'correct color family', 'new color family', 'final color family'],
       ['color family', 'color_family', 'color-family', 'family']
@@ -3089,7 +3400,6 @@ async function fetchSource(src) {
       const key = cleanPunctuation(rawColor.toLowerCase());
       if (!key) continue;
 
-      // Fast stripped key for matching SKU-prefixed vendor variants against this sheet row
       const quickStripped = cleanPunctuation(
         rawColor
           .replace(/\bNudes?\b/gi, 'Tan')
@@ -3112,7 +3422,10 @@ async function fetchSource(src) {
     src.status = 'ready';
   } catch (err) {
     src.status = 'error';
-    src.error = err.message || 'Could not load published CSV.';
+    const rawMsg = err.message || 'Could not load published CSV.';
+    src.error = /failed to fetch/i.test(rawMsg)
+      ? 'Failed to fetch (check that Google Sheets "Restrict access to organization" is unchecked and the page is opened via http/https rather than file:///)'
+      : rawMsg;
   }
   renderSourcesList();
 }
@@ -3131,6 +3444,8 @@ async function refreshAllSources() {
 }
 
 $('source-add').addEventListener('click', async () => {
+  if (!isAdminUnlocked) return;
+
   const labelInput = $('source-label');
   const urlInput = $('source-url');
   const msg = $('source-msg');
@@ -3180,7 +3495,7 @@ $('source-add').addEventListener('click', async () => {
 });
 
 $('source-url').addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
+  if (e.key === 'Enter' && isAdminUnlocked) {
     e.preventDefault();
     $('source-add').click();
   }
@@ -3198,7 +3513,7 @@ $('refresh-btn').addEventListener('click', refreshAllSources);
     entries: [],
     error: ''
   }));
-  renderSourcesList();
+  applyAdminLockState();
   rebuildDualLookupIndexes();
   renderRefreshAttribution();
   if (customSources.length > 0) {
