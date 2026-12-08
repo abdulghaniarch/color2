@@ -1,172 +1,1300 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NuORDER — Color Intelligence Dashboard</title>
-<style>
-:root{
-  --bg:#06090d;--panel:#0b1017;--panel2:#101722;--panel3:#141d2a;
-  --border:#263346;--border2:#33445b;--text:#d9e2f0;--dim:#71839d;
-  --cyan:#27dce8;--green:#35f27d;--yellow:#ffc02f;--red:#ff6262;--purple:#c99cff;
-  --mono:"SFMono-Regular","Cascadia Code","Roboto Mono","Fira Code",Consolas,monospace;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Color Lookup</title>
+    <meta
+      name="description"
+      content="Look up the customer facing color and color family for a raw vendor color."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ef4444'/%3E%3Cstop offset='.35' stop-color='%23eab308'/%3E%3Cstop offset='.65' stop-color='%2322c55e'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3C/svg%3E"
+    />
+    <style>
+/* Color Lookup - site styling */
+
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --border: #e2e5ea;
+  --border-strong: #cdd2da;
+  --text: #18202b;
+  --muted: #5b6676;
+  --subtle: #8b95a3;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4fd8;
+  --accent-soft: #eef3ff;
+  --ring: 0 0 0 4px rgb(37 99 235 / 0.16);
+
+  --success: #157a3c;
+  --success-soft: #ebf9f0;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --warn: #93480a;
+  --warn-soft: #fffaeb;
+  --warn-border: #fbdc8e;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 4px 8px -4px rgb(16 24 40 / 0.08);
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
 }
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--mono)}
-body{padding:32px 20px 50px}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.shell{max-width:1230px;margin:auto}
-.terminal{background:#090e15;border:1px solid #273244;border-radius:15px;overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,.42)}
-.titlebar{height:59px;background:#121a27;border-bottom:1px solid #263244;display:flex;align-items:center;padding:0 20px}
-.dots{display:flex;gap:12px;margin-right:22px}.dot{width:16px;height:16px;border-radius:50%}.r{background:#ff5757}.y{background:#ffbd2e}.g{background:#28c840}
-.title{color:#6f819c;font-size:18px}
-.body{padding:28px 27px 22px}
-.prompt{font-weight:700;font-size:20px;color:#f0f5fb;margin-bottom:10px}.prompt .dollar{color:var(--green)}.cmd{color:#bca2ff}
-.stats{color:#6f829d;font-size:17px;margin-bottom:26px}.cyan{color:var(--cyan)}.green{color:var(--green)}.yellow{color:var(--yellow)}
-.refresh{margin-left:10px;background:#101925;border:1px solid #3a4a61;color:#8395af;padding:8px 12px;border-radius:6px}
-.tabs{display:flex;border-bottom:1px solid #253142;margin-bottom:22px}
-.tab{background:transparent;border:0;color:#71829c;padding:13px 22px;font-size:17px;border-radius:8px 8px 0 0}
-.tab.active{color:var(--cyan);background:#0e151f;border:1px solid #2a384c;border-bottom-color:#0e151f;margin-bottom:-1px}
-.view{display:none}.view.active{display:block}
-.command{color:var(--green);font-size:17px;margin:18px 0}.command span{color:#71839d}.command .accent{color:var(--purple)}
-.input{width:100%;background:#0d141e;border:1px solid #273447;border-radius:9px;color:#dce7f5;padding:18px 20px;outline:none;font-size:19px}
-.input:focus{border-color:#36c9d7;box-shadow:0 0 0 2px rgba(39,220,232,.08)}
-.input::placeholder{color:#50627c}
-.copy-row{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 20px}
-.copy{background:#101923;border:1px solid #314158;color:#8092ad;border-radius:6px;padding:8px 12px;font-size:15px}
-.copy:hover:not(:disabled){color:var(--cyan);border-color:#3d566f;background:#121e2b}
-.copy:disabled{opacity:.42;cursor:not-allowed}
-.result{border:1px solid #273548;background:#0d141e;border-radius:9px;overflow:hidden}
-.result-head{padding:13px 16px;border-bottom:1px solid #273548;color:#657993;font-size:14px}
-.result-row{display:grid;grid-template-columns:260px 1fr;padding:15px 17px;border-bottom:1px solid #202d3e;align-items:center}
-.key{color:#667b97}.value{color:#edf4fd;font-size:18px;font-weight:700}
-.meta{display:flex;gap:16px;flex-wrap:wrap;padding:12px 17px;color:#687b95;font-size:14px}
-.badge{border:1px solid #33465e;border-radius:5px;padding:4px 8px;color:#8ea2bf}.confidence-high{color:var(--green);border-color:#2c6845}.confidence-mid{color:var(--yellow);border-color:#725b22}.confidence-low{color:var(--red);border-color:#713737}
-.explain{padding:0 17px 17px;color:#73859e;font-size:14px;line-height:1.7}.explain strong{color:#9aabc2}
-textarea.input{min-height:280px;resize:vertical;line-height:1.65}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-.action{background:#101923;border:1px solid #304158;color:#8ca0bc;border-radius:6px;padding:9px 15px}.action:hover{border-color:#4a617e;color:#d5dfeb}.primary{border-color:#3bc9d5;color:#30dce8}
-.table-wrap{margin-top:18px;border:1px solid #263548;border-radius:9px;overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #202d3d}th{background:#121b28;color:#7588a4;font-weight:500}td{color:#aebdd0}td strong{color:#eef5ff}.empty{color:#566983}
-.source-card{border:1px solid #263548;border-radius:9px;background:#0d141e;padding:18px}
-.help{color:#6f829d;font-size:14px;line-height:1.7;margin-top:14px}
-.modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0;color:#657995;font-size:14px}
-.mode{background:#0e1620;border:1px solid #2c3b51;color:#72849e;padding:7px 11px;border-radius:6px}.mode.active{color:var(--cyan);border-color:#2dabb8;background:#10202a}
-.footer{background:#121a27;border-top:1px solid #263244;padding:14px 20px;display:flex;justify-content:space-between;color:#71849f;font-size:14px}
-.hints{text-align:center;color:#5f718c;font-size:14px;margin-top:18px}.hints kbd{background:#121b27;border:1px solid #304158;padding:4px 7px;border-radius:5px;color:#8294ae}
-.hidden{display:none!important}
-@media(max-width:720px){body{padding:12px}.body{padding:18px}.result-row{grid-template-columns:1fr;gap:7px}.footer{gap:12px;flex-direction:column}.title{font-size:14px}.prompt{font-size:17px}}
-</style>
-</head>
-<body>
-<div class="shell">
-<div class="terminal">
-  <div class="titlebar">
-    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-    <div class="title">nuorder — color-intelligence</div>
-  </div>
 
-  <div class="body">
-    <div class="prompt"><span class="dollar">$</span> nuorder color-lookup <span class="cmd">--watch</span></div>
-    <div class="stats">indexed <span class="cyan" id="colorCount">116,508</span> colors · <span class="cyan">14</span> families · <span class="green">smart v2.6</span> engine <button class="refresh" id="refresh">↻ refresh</button></div>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-    <div class="tabs">
-      <button class="tab active" data-tab="lookup">lookup</button>
-      <button class="tab" data-tab="batch">batch</button>
-      <button class="tab" data-tab="sources">sources</button>
-    </div>
+html,
+body {
+  min-height: 100%;
+}
 
-    <section class="view active" id="lookup">
-      <div class="command">$ nuorder color-lookup <span>--smart --sense</span></div>
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
 
-      <input id="lookupInput" class="input" autocomplete="off"
-        placeholder="paste raw vendor color (e.g., yllw, brwn, bras, DK NV)"
-        aria-label="Raw vendor color">
+.container {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 1.5rem);
+}
 
-      <div class="modebar">
-        mode:
-        <button class="mode active" data-mode="sense">sense</button>
-        <button class="mode" data-mode="smart">smart</button>
-        <button class="mode" data-mode="strict">strict</button>
-      </div>
+strong {
+  font-weight: 600;
+}
 
-      <div class="copy-row">
-        <button class="copy" id="copyFacing" disabled>copy facing</button>
-        <button class="copy" id="copyFamily" disabled>copy family</button>
-        <button class="copy" id="copyBoth" disabled>copy facing + family</button>
-      </div>
+/* --- header (icon only) --- */
 
-      <div class="result" id="lookupResult">
-        <div class="result-head">resolved output</div>
-        <div class="result-row"><span class="key">customer_facing_color</span><span class="value" id="facing">—</span></div>
-        <div class="result-row"><span class="key">color_family</span><span class="value" id="family">—</span></div>
-        <div class="meta">
-          <span class="badge" id="confidence">confidence —</span>
-          <span class="badge" id="charCount">0/30 chars</span>
-          <span class="badge" id="detected">detected —</span>
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: conic-gradient(
+    from 200deg,
+    #ef4444,
+    #f97316,
+    #eab308,
+    #22c55e,
+    #3b82f6,
+    #a855f7,
+    #ef4444
+  );
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+/* --- page --- */
+
+.page {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.page-intro {
+  margin-bottom: 1.5rem;
+}
+
+.page-intro h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-intro p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  padding: 1.5rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.help {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.panel-help {
+  margin: -0.15rem 0 0.75rem;
+}
+
+/* --- tabs --- */
+
+.tabs {
+  display: flex;
+  gap: 1.75rem;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 0.95rem 0.1rem 0.85rem;
+  font: inherit;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* --- inputs --- */
+
+.search-wrap {
+  position: relative;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.9rem;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.search-field input {
+  width: 100%;
+  padding: 0.8rem 2.75rem 0.8rem 2.6rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.text-input {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+textarea.text-input {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.search-field input:focus,
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+.search-field input::placeholder,
+.text-input::placeholder {
+  color: var(--subtle);
+}
+
+.search-field input:disabled {
+  background: var(--surface-2);
+  color: var(--subtle);
+}
+
+.clear-btn {
+  position: absolute;
+  right: 0.55rem;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clear-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.clear-btn:hover {
+  background: var(--surface-2);
+}
+
+.clear-btn:hover svg {
+  stroke: var(--text);
+}
+
+.clear-btn:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* --- suggestions dropdown --- */
+
+.suggest {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin: 0.4rem 0 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.suggest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.suggest-item:hover,
+.suggest-item.is-active {
+  background: var(--accent-soft);
+}
+
+.suggest-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.suggest-raw {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggest-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.suggest-tag {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+/* --- swatch --- */
+
+.swatch {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 4px;
+  border: 1px solid rgb(16 24 40 / 0.18);
+  flex: 0 0 auto;
+}
+
+/* --- results --- */
+
+.results {
+  margin-top: 1.5rem;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.result-item {
+  min-width: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.key {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.val {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.9rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.val.is-missing {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.resolution-meta {
+  margin: 0.75rem 0 0;
+  font-size: 0.825rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgb(37 99 235 / 0.2);
+}
+
+.callout {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+}
+
+.callout-warn {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+}
+
+.did-you-mean {
+  margin: 0.85rem 0 0;
+  font-size: 0.925rem;
+  color: var(--muted);
+}
+
+.dym-btn {
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dym-btn:hover {
+  color: var(--accent-hover);
+}
+
+.dym-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 2px;
+}
+
+/* --- copy block --- */
+
+.copy-block {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.copy-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.copy-line code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 6;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* Holds a real tab character. The visible marker is a pseudo-element so it is
+   never included when the text is selected or copied. */
+.tab-glyph {
+  position: relative;
+  white-space: pre;
+}
+
+.tab-glyph::before {
+  content: "⇥";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--subtle);
+  pointer-events: none;
+}
+
+.copy-note {
+  margin: 0.5rem 0 0;
+}
+
+/* --- buttons --- */
+
+.btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-primary {
+  color: #fff;
+  background: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.825rem;
+  font-weight: 500;
+}
+
+.btn.is-done {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: #a6e3bd;
+}
+
+.btn.is-failed {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: #f6b9b2;
+}
+
+.spin {
+  display: inline-block;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- status pill --- */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.16rem 0.55rem;
+  font-size: 0.775rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-pill.is-matched {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: #a6e3bd;
+}
+
+.status-pill.is-review {
+  color: var(--danger);
+  background: #fff;
+  border-color: #f6b9b2;
+}
+
+.via-hint {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.73rem;
+  color: var(--subtle);
+}
+
+/* --- batch --- */
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.batch-stats {
+  margin-left: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.batch-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.75rem;
+  flex-wrap: wrap;
+}
+
+.batch-copy-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.table-scroll {
+  max-height: 28rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.batch-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.batch-table td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.batch-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.batch-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.batch-table .col-n {
+  width: 3rem;
+  text-align: right;
+}
+
+.batch-table td.col-n {
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.batch-table td.raw {
+  color: var(--muted);
+}
+
+.batch-table td.facing {
+  font-weight: 600;
+}
+
+.batch-table td.fam,
+.batch-table td.col-status {
+  white-space: nowrap;
+}
+
+.batch-table tr.is-missing {
+  background: var(--danger-soft);
+}
+
+.batch-table tr.is-missing:hover {
+  background: #fde8e6;
+}
+
+.batch-table tr.is-missing td.fam {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.fam-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.split-hint {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--subtle);
+}
+
+.batch-note {
+  margin: 0.75rem 0 0;
+}
+
+/* --- sources tab --- */
+
+.sources-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.sources-toolbar .panel-help {
+  margin: 0;
+  flex: 1 1 20rem;
+}
+
+.sources-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.data-status {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.source-list {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.source-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.source-list li:last-child {
+  border-bottom: 0;
+}
+
+.src-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22a35a;
+  flex: 0 0 auto;
+}
+
+.src-dot.is-loading {
+  background: #e3a008;
+}
+
+.src-dot.is-error {
+  background: var(--danger);
+}
+
+.src-name {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+
+.src-url {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.src-meta {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.src-err {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+.source-add-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 210px) 1fr auto;
+  gap: 0.6rem;
+}
+
+#source-msg {
+  min-height: 1.4em;
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+  color: var(--success);
+}
+
+#source-msg.status-error {
+  color: var(--danger);
+}
+
+/* --- footer --- */
+
+.site-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.35rem;
+  padding-bottom: 2.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* --- small screens --- */
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 1.25rem;
+  }
+  .page-intro h1 {
+    font-size: 1.45rem;
+  }
+  .panel {
+    padding: 1.1rem;
+  }
+  .tabs {
+    gap: 1.25rem;
+    padding: 0 1.1rem;
+  }
+  .result-grid,
+  .source-add-grid {
+    grid-template-columns: 1fr;
+  }
+  .copy-line {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .batch-table {
+    font-size: 0.85rem;
+  }
+  .batch-table .col-n,
+  .batch-table td.col-n {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- selection hygiene ---
+   Labels and controls must never end up in the clipboard when someone drags a
+   selection across the output and hits ctrl+c. Only real values stay
+   selectable. */
+
+.site-header,
+.page-intro,
+.tabs,
+.field-label,
+.help,
+.key,
+.btn,
+.status-pill,
+.via-hint,
+.resolution-meta,
+.suggest-tag,
+.batch-copy-label,
+.batch-table th,
+.batch-table td.col-n,
+.batch-table td.col-status,
+.split-hint,
+.src-name,
+.site-footer {
+  -webkit-user-select: none;
+  user-select: none;
+}
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-label="Color Lookup"></span>
         </div>
-        <div class="explain" id="explanation">Enter a supplier color to see the normalization path and semantic interpretation.</div>
       </div>
-    </section>
+    </header>
 
-    <section class="view" id="batch">
-      <div class="command">$ nuorder color-lookup <span>--batch &lt; colors.txt</span></div>
-      <textarea id="batchInput" class="input" placeholder="Paste raw supplier strings (one per line)...
-yllw
-brwn
-bras
-DRK NVY
-LGHT GRY
-WASHED BLACK
-T.MORO / GOLD
-RETE ROSA 018/MIGN. NAP. DUSTY || DUSTY PINK 018"></textarea>
-      <div class="controls">
-        <button class="action primary" id="runBatch">run</button>
-        <button class="action" id="clearBatch">clear</button>
+    <main class="container page">
+      <div class="page-intro">
+        <h1>Color lookup</h1>
+        <p>
+          Paste a raw vendor color to get its customer facing color and color
+          family across both your published data sources and built-in color
+          engine, ready to paste into NuORDER.
+        </p>
       </div>
-      <div class="copy-row">
-        <button class="copy" id="batchCopyFacing" disabled>copy facing</button>
-        <button class="copy" id="batchCopyFamily" disabled>copy family</button>
-        <button class="copy" id="batchCopyBoth" disabled>copy facing + family</button>
-      </div>
-      <div class="table-wrap hidden" id="batchWrap">
-        <table>
-          <thead><tr><th>#</th><th>raw_input</th><th>customer_facing_color</th><th>color_family</th><th>confidence</th></tr></thead>
-          <tbody id="batchBody"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <section class="view" id="sources">
-      <div class="command">$ nuorder sources <span>--list</span></div>
-      <div class="source-card">
-        <input id="sourceUrl" class="input" placeholder="Published Google Sheet CSV URL...">
-        <div class="controls">
-          <button class="action primary" id="linkSource">link CSV endpoint</button>
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="Mode">
+          <button
+            class="tab is-active"
+            id="tab-single"
+            role="tab"
+            type="button"
+            aria-selected="true"
+            aria-controls="panel-single"
+          >
+            Single lookup
+          </button>
+          <button
+            class="tab"
+            id="tab-batch"
+            role="tab"
+            type="button"
+            aria-selected="false"
+            aria-controls="panel-batch"
+          >
+            Batch
+          </button>
+          <button
+            class="tab"
+            id="tab-sources"
+            role="tab"
+            type="button"
+            aria-selected="false"
+            aria-controls="panel-sources"
+          >
+            Data sources
+          </button>
         </div>
-        <div class="help">
-          Requires <b>COLOR</b> and <b>Color Family</b> columns. This local dashboard keeps the
-          deterministic color engine as the final authority; imported source rows can be added as
-          aliases without replacing the older rules.
-        </div>
+
+        <!-- ---------- single lookup ---------- -->
+        <section
+          id="panel-single"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-single"
+        >
+          <label class="field-label" for="query">Vendor color</label>
+          <div class="search-wrap">
+            <div class="search-field">
+              <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" />
+                <path d="m13.5 13.5 4 4" />
+              </svg>
+              <input
+                id="query"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="e.g. yllw, brwn, bras, DK NV, NUDE, or BLK/WHT"
+                aria-label="Vendor color"
+              />
+              <button
+                id="clear-btn"
+                class="clear-btn"
+                type="button"
+                hidden
+                aria-label="Clear input"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m6 6 8 8M14 6l-8 8" />
+                </svg>
+              </button>
+            </div>
+
+            <ul
+              id="suggest"
+              class="suggest"
+              role="listbox"
+              hidden
+              aria-label="Matching colors"
+            ></ul>
+          </div>
+
+          <section id="results" class="results" hidden aria-live="polite">
+            <div class="result-grid">
+              <div class="result-item">
+                <div class="result-head">
+                  <span class="key">Customer facing color</span>
+                  <button class="btn btn-secondary btn-sm" type="button" data-copy="facing">
+                    Copy
+                  </button>
+                </div>
+                <div class="val" id="facing"></div>
+              </div>
+
+              <div class="result-item">
+                <div class="result-head">
+                  <span class="key">Color family</span>
+                  <button class="btn btn-secondary btn-sm" type="button" data-copy="family">
+                    Copy
+                  </button>
+                </div>
+                <div class="val" id="family"></div>
+              </div>
+            </div>
+
+            <p class="resolution-meta" id="resolution-meta" hidden></p>
+
+            <p class="callout callout-warn" id="warn" hidden>
+              <strong>Under review:</strong> This vendor color wasn't recognized with
+              certainty in the published sources or built-in engine. Please verify
+              before pasting into NuORDER.
+            </p>
+
+            <p class="did-you-mean" id="dym" hidden></p>
+
+            <div class="copy-block">
+              <span class="field-label">Copy for NuORDER</span>
+              <div class="copy-line">
+                <code id="paste"></code>
+                <button class="btn btn-primary" id="copy-btn" type="button">
+                  Copy both
+                </button>
+              </div>
+              <p class="help copy-note">
+                Both values, tab separated, so they paste into two columns. Press
+                Enter in the search box to copy.
+              </p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ---------- batch ---------- -->
+        <section
+          id="panel-batch"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-batch"
+          hidden
+        >
+          <label class="field-label" for="batch-input">Vendor colors</label>
+          <p class="help panel-help">
+            One color per line. You can paste a column straight from Excel; if
+            you paste several columns, the first one is used. Every row is checked
+            against both your published data sources and the built-in engine.
+          </p>
+          <textarea
+            id="batch-input"
+            class="text-input"
+            rows="7"
+            spellcheck="false"
+            autocapitalize="off"
+            placeholder="yllw&#10;brwn&#10;bras&#10;DRK NVY&#10;LGHT GRY&#10;BLACK / NUDE&#10;T.MORO / GOLD&#10;RETE ROSA 018/MIGN. NAP. DUSTY || DUSTY PINK 018"
+          ></textarea>
+
+          <div class="batch-actions">
+            <button class="btn btn-primary" id="batch-run" type="button">
+              Convert
+            </button>
+            <button class="btn btn-secondary" id="batch-clear" type="button">
+              Clear
+            </button>
+            <span class="batch-stats" id="batch-stats" aria-live="polite"></span>
+          </div>
+
+          <div id="batch-out" hidden>
+            <div class="batch-copy">
+              <span class="batch-copy-label">Copy:</span>
+              <button class="btn btn-secondary btn-sm" id="copy-facing-col" type="button">
+                Customer facing colors
+              </button>
+              <button class="btn btn-secondary btn-sm" id="copy-family-col" type="button">
+                Color families
+              </button>
+              <button class="btn btn-secondary btn-sm" id="copy-tsv" type="button">
+                Both columns
+              </button>
+              <button class="btn btn-secondary btn-sm" id="copy-all" type="button">
+                All columns
+              </button>
+              <button class="btn btn-secondary btn-sm" id="copy-missing" type="button">
+                Under review only
+              </button>
+              <button class="btn btn-secondary btn-sm" id="download-csv" type="button">
+                Download CSV
+              </button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="batch-table">
+                <thead>
+                  <tr>
+                    <th class="col-n" scope="col">#</th>
+                    <th scope="col">Vendor color</th>
+                    <th scope="col">Customer facing color</th>
+                    <th scope="col">Color family</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-rows"></tbody>
+              </table>
+            </div>
+            <p class="help batch-note" id="batch-note" hidden></p>
+          </div>
+        </section>
+
+        <!-- ---------- sources ---------- -->
+        <section
+          id="panel-sources"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-sources"
+          hidden
+        >
+          <div class="sources-toolbar">
+            <p class="help panel-help">
+              Every single and batch lookup runs through <strong>both</strong> your
+              published sheet sources and the built-in color engine to resolve the
+              clean customer facing color and color family.
+            </p>
+            <div class="sources-status-bar">
+              <span id="boot-status" class="data-status" role="status" aria-live="polite"
+                >Built-in engine active</span
+              >
+              <button
+                class="btn btn-secondary btn-sm"
+                id="refresh-btn"
+                type="button"
+                title="Re-read all published Google Sheet / CSV links and update the refresh date"
+              >
+                Refresh data
+              </button>
+            </div>
+          </div>
+
+          <ul id="source-list" class="source-list"></ul>
+
+          <label class="field-label" for="source-url">Add a published Google Sheet or CSV link</label>
+          <div class="source-add-grid">
+            <input
+              id="source-label"
+              class="text-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Source name (optional)"
+              aria-label="Source name"
+            />
+            <input
+              id="source-url"
+              class="text-input"
+              type="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv"
+              aria-label="Published Google Sheet or CSV URL"
+            />
+            <button class="btn btn-primary" id="source-add" type="button">
+              Add source
+            </button>
+          </div>
+
+          <p id="source-msg" class="status" role="status" aria-live="polite"></p>
+
+          <p class="help batch-note">
+            Supports Google Sheets <strong>Publish to web (CSV or Web page links)</strong>
+            and direct CSV URLs. Recognized columns include <strong>COLOR</strong>,
+            <strong>Correct Customer Facing Color</strong> (or <strong>Customer Facing Color</strong> /
+            <strong>Notes 2</strong>), and <strong>Updated Color Family</strong> (or
+            <strong>Color Family</strong>).
+          </p>
+        </section>
       </div>
-    </section>
-  </div>
+    </main>
 
-  <div class="footer">
-    <span>index: <span id="footerCount">116,508</span> colors · build v2.6</span>
-    <span>rebuilt: <span id="time"></span></span>
-  </div>
-</div>
-<div class="hints"><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>tab</kbd> complete · <kbd>↵</kbd> copy · <kbd>esc</kbd> clear · <kbd>ctrl</kbd> <kbd>↵</kbd> run batch</div>
-</div>
+    <footer class="container site-footer">
+      <span id="status-right" role="status" aria-live="polite"></span>
+    </footer>
 
-<script>
+    <script>
 /* ============================================================
-   NUORDER COLOR INTELLIGENCE ENGINE (v2.6)
-   Legacy rules are intentionally retained and run before
-   semantic/sense rules. No external API is required.
+   PRE-CONFIGURED PUBLISHED SOURCES (OPTIONAL)
+   Add permanent published Google Sheet CSV URLs here if you want
+   them loaded automatically for everyone opening this file:
+   e.g. { name: 'Master Color Sheet', url: 'https://docs.google.com/spreadsheets/d/e/.../pub?output=csv' }
+   ============================================================ */
+const PRECONFIGURED_SOURCES = [];
+
+/* ============================================================
+   COLOR INTELLIGENCE ENGINE + PUBLISHED SOURCE DUAL PIPELINE
    ============================================================ */
 
 const NOISE_WORDS = new Set([
@@ -174,41 +1302,44 @@ const NOISE_WORDS = new Set([
   'VRV','NEW','NW','LIN','SF','TI','DS','BOT','WITH','S','M','L','XL','XS','XXL',
   'H','CM','MM','PCS','PC','STYLE','COLOR','COLOUR','COL','COD','CODE',
   'ART','ARTICLE','ITEM','REF','REFERENCE','BASE','FABRIC','LEATHER',
-  'MOD','LOT','VAR','GRP','MAT','SKU','VER','SEASON'
+  'MOD','LOT','VAR','GRP','MAT','SKU','VER','SEASON','TNF','PUMA','VERSACE',
+  'LENS','LENSES','FRAME','FRAMES','CLIP'
 ]);
 
-/* 2-letter prepositions kept intact so compound phrases like "TESTA DI MORO" work. */
+/* 2-letter prepositions & connectors kept intact so phrases like "TESTA DI MORO" and "AND" work. */
 const CONNECTOR_WORDS = new Set(['DI','DE','DA','LA','LE','DU','OF']);
 
-/* Shortforms, vendor abbreviations, typos, and multilingual mappings (keys MUST be UPPERCASE).
-   Any 2-letter shortform listed here is expanded; unlisted 2-letter codes are stripped as noise. */
+/* Shortforms, vendor abbreviations, typos, and multilingual mappings (keys MUST be UPPERCASE). */
 const COLOR_MAP = {
+  // Rule 3: Nude -> Tan
+  'NUDE':'Tan','NUDES':'Tan','NUDA':'Tan','NUDO':'Tan',
+
   // Common English, apparel shortforms & vendor truncations
   'BLCK':'Black','BLAC':'Black','BLK':'Black','BK':'Black',
-  'WHTE':'White','WHT':'White','WH':'White',
+  'WHTE':'White','WHT':'White','WH':'White','WT':'White','BCO':'White',
   'GRY':'Grey','GRAY':'Grey','GY':'Grey',
   'GREN':'Green','GRN':'Green','GN':'Green',
-  'BLU':'Blue','BL':'Blue',
+  'BLU':'Blue','BL':'Blue','BLE':'Blue','BLEU':'Blue',
   'NV':'Navy','NVY':'Navy',
   'RD':'Red',
   'PNK':'Pink','PK':'Pink',
   'YLLW':'Yellow','YLW':'Yellow','YEL':'Yellow','YL':'Yellow',
   'ORNG':'Orange','ORG':'Orange','OR':'Orange',
-  'PRPL':'Purple','PURP':'Purple','PRP':'Purple','PUR':'Purple','PPL':'Purple',
+  'PRPL':'Purple','PURPL':'Purple','PURP':'Purple','PRP':'Purple','PUR':'Purple','PPL':'Purple',
   'BRWN':'Brown','BRN':'Brown','BRW':'Brown','BN':'Brown',
-  'BEIG':'Beige','BEG':'Beige','BGE':'Beige','BG':'Beige',
+  'BEIG':'Beige','BEG':'Beige','BGE':'Beige','BEI':'Beige','BG':'Beige',
   'SLVR':'Silver','SLV':'Silver','SIL':'Silver','SV':'Silver',
   'GLD':'Gold','GD':'Gold',
   'BRAS':'Brass','BRS':'Brass',
-  'CHAR':'Charcoal','CHRC':'Charcoal',
-  'BURG':'Burgundy','BRG':'Burgundy','BORD':'Bordeaux','BDX':'Bordeaux',
+  'CHAR':'Charcoal','CHARC':'Charcoal','CHRC':'Charcoal',
+  'BURG':'Burgundy','BGD':'Burgundy','BRG':'Burgundy','BORD':'Bordeaux','BDX':'Bordeaux',
   'OLIV':'Olive','OLV':'Olive','OL':'Olive',
-  'TRQ':'Turquoise','TURQ':'Turquoise','TQ':'Turquoise',
+  'TRQ':'Turquoise','TURQ':'Turquoise','TURQUOIS':'Turquoise','TQ':'Turquoise',
   'MGNT':'Magenta','MAG':'Magenta',
   'IVRY':'Ivory','IVR':'Ivory','IVY':'Ivory',
-  'CREM':'Cream','CRM':'Cream',
+  'CREM':'Cream','CRM':'Cream','CREME':'Cream',
   'CORL':'Coral','COR':'Coral',
-  'LVND':'Lavender','LAV':'Lavender',
+  'LVND':'Lavender','LAVENDE':'Lavender','LAV':'Lavender',
   'MNT':'Mint','MT':'Mint',
   'TEL':'Teal','TL':'Teal',
   'CAML':'Camel','CAM':'Camel','CML':'Camel',
@@ -230,10 +1361,10 @@ const COLOR_MAP = {
   'PECH':'Peach','PCH':'Peach',
   'APR':'Apricot',
   'CAR':'Caramel',
-  'CHOC':'Chocolate',
-  'OAT':'Oatmeal',
+  'CHOC':'Chocolate','CHOCOLA':'Chocolate',
+  'OAT':'Oatmeal','OATML':'Oatmeal',
   'BRNZ':'Bronze','BRZ':'Bronze',
-  'COPP':'Copper','COP':'Copper',
+  'COPP':'Copper','COP':'Copper','CPR':'Copper',
   'PWTR':'Pewter','PEW':'Pewter',
   'MSTR':'Mustard','MST':'Mustard',
   'SND':'Sand',
@@ -243,17 +1374,20 @@ const COLOR_MAP = {
   'STN':'Stone',
   'MLT':'Multi','MULT':'Multi','ASST':'Multi',
 
-  // Modifier shortforms
+  // Modifier & pattern shortforms
   'DK':'Dark','DRK':'Dark',
   'LT':'Light','LGHT':'Light','LGT':'Light',
   'MD':'Medium','MED':'Medium',
-  'BRGT':'Bright','BRT':'Bright',
+  'BRGT':'Bright','BRGHT':'Bright','BRT':'Bright',
   'PSTL':'Pastel','PST':'Pastel',
   'DSTY':'Dusty','DST':'Dusty',
-  'HTHR':'Heather','HTR':'Heather',
+  'HTHR':'Heather','HTR':'Heather','HTH':'Heather',
   'WSHD':'Washed','WSH':'Washed',
   'VNTG':'Vintage','VTG':'Vintage',
+  'ANTQ':'Antique','ANTIQ':'Antique',
   'SFT':'Soft',
+  'PLD':'Plaid','STRP':'Stripe','PRNT':'Print','PRT':'Print','SLD':'Solid',
+  'PLMT':'Placement','FLUO':'Fluorescent',
 
   // Multilingual vendor terms
   'ROSA':'Pink','NERO':'Black','ARGENTO':'Silver','BIANCO':'White','MAROON':'Maroon',
@@ -264,106 +1398,123 @@ const COLOR_MAP = {
   'BLU MARINO':'Navy','MARINE':'Navy','ORO':'Gold','ARGENT':'Silver',
   'NOIR':'Black','BLANC':'White','GRIS':'Grey','VERT':'Green',
   'JAUNE':'Yellow','MARRON':'Brown','ROJO':'Red',
-  'AZUL':'Blue','BLANCO':'White','NEGRO':'Black',
-  'AMARILLO':'Yellow','MORADO':'Purple','CASTAÑO':'Brown',
+  'AZUL':'Blue','BLANCO':'White','NEGRO':'Black','AVORIO':'Ivory','BORGOGNA':'Burgundy',
+  'AMARILLO':'Yellow','MORADO':'Purple','CASTANO':'Brown','CASTAÑO':'Brown',
   'SCHWARZ':'Black','WEISS':'White','GRAU':'Grey','ROT':'Red',
-  'BLAU':'Blue','GRUEN':'Green','GRÜN':'Green','GELB':'Yellow',
+  'BLAU':'Blue','GRUEN':'Green','GRUN':'Green','GRÜN':'Green','GELB':'Yellow',
   'BRAUN':'Brown'
 };
 
-const OFF_WHITE_TERMS = new Set([
-  'ivory','cream','off white','offwhite','off-white','bone','ecru',
-  'champagne','vanilla','mascarpone','panna','panna latte','latte',
-  'snow','chalk','alabaster','pearl','oatmeal','oat'
-]);
-
-/* Original family rules retained and extended. */
+/* International Color Dictionary family rules (clean alphabetic names, Option B compatible). */
 const FAMILY_RULES = [
-  ['testa di moro','Brown'],['dusty pink','Pink'],['flame red','Red'],
+  ['testa di moro','Brown'],['dusty pink','Pink'],['dusty rose','Pink'],['flame red','Red'],
+  ['rose gold','Gold'],['champagne gold','Gold'],['white gold','Gold'],['bright gold','Gold'],
   ['burnt sienna','Brown'],['maroon','Red'],['carmine','Red'],
   ['oxblood','Red'],['bordeaux','Red'],['burgundy','Red'],['wine','Red'],
-  ['crimson','Red'],['scarlet','Red'],['ruby','Red'],['cherry','Red'],
+  ['crimson','Red'],['scarlet','Red'],['ruby','Red'],['cherry','Red'],['berry','Red'],
   ['amber','Orange'],['ochre','Orange'],['marigold','Orange'],['apricot','Orange'],
-  ['peach','Orange'],['tangerine','Orange'],['rust','Orange'],['terracotta','Orange'],
-  ['coral','Orange'],['copper','Orange'],['burnt orange','Orange'],
-  ['red','Red'],['blush','Pink'],['rose','Pink'],['fuchsia','Pink'],
-  ['berry','Pink'],['pink','Pink'],['magenta','Pink'],
+  ['peach','Orange'],['tangerine','Orange'],['burnt orange','Orange'],
+  ['terracotta','Brown'],['rust','Brown'],['copper','Brown'],
+  ['coral','Pink'],['red','Red'],['blush','Pink'],['rose','Pink'],['fuchsia','Pink'],
+  ['salmon','Pink'],['pink','Pink'],['magenta','Pink'],
   ['cognac','Brown'],['cuoio','Brown'],['sienna','Brown'],
   ['espresso','Brown'],['mocha','Brown'],['chocolate','Brown'],['coffee','Brown'],
-  ['caramel','Brown'],['toffee','Brown'],['chestnut','Brown'],['mahogany','Brown'],
-  ['walnut','Brown'],['bronze','Brown'],['camel','Brown'],['taupe','Brown'],['brown','Brown'],
+  ['cocoa','Brown'],['chestnut','Brown'],['mahogany','Brown'],
+  ['walnut','Brown'],['bronze','Brown'],['taupe','Brown'],['brown','Brown'],
+  ['tan','Tan'],['camel','Tan'],['fawn','Tan'],['khaki','Tan'],['caramel','Tan'],
+  ['toffee','Tan'],['suede','Tan'],['biscuit','Tan'],['sandstone','Tan'],
+  ['beige','Beige'],['ecru','Beige'],['sand','Beige'],['oatmeal','Beige'],['oat','Beige'],
+  ['linen','Beige'],['champagne','Beige'],['bisque','Beige'],['buff','Beige'],
+  ['almond','Beige'],['putty','Beige'],['parchment','Beige'],
+  ['ivory','White'],['cream','White'],['off white','White'],['bone','White'],
+  ['pearl','White'],['alabaster','White'],['chalk','White'],['snow','White'],
+  ['porcelain','White'],['vanilla','White'],['white','White'],
   ['navy','Blue'],['midnight blue','Blue'],['petrol blue','Blue'],
   ['petrol','Blue'],['royal blue','Blue'],['sky blue','Blue'],
   ['powder blue','Blue'],['baby blue','Blue'],['turquoise','Blue'],
-  ['indigo','Blue'],['cobalt','Blue'],['cerulean','Blue'],['aqua','Blue'],
-  ['cyan','Blue'],['denim','Blue'],['slate blue','Blue'],['blue','Blue'],
-  ['cobblestone','Grey'],['stone','Grey'],['slate','Grey'],['pebble','Grey'],
-  ['charcoal','Grey'],['smoke grey','Grey'],['stone grey','Grey'],
+  ['teal','Blue'],['indigo','Blue'],['cobalt','Blue'],['cerulean','Blue'],['aqua','Blue'],
+  ['cyan','Blue'],['denim','Blue'],['slate blue','Blue'],['sapphire','Blue'],['azure','Blue'],['blue','Blue'],
+  ['cobblestone','Grey'],['stone grey','Grey'],['slate','Grey'],['pebble','Grey'],
+  ['charcoal','Grey'],['smoke grey','Grey'],['anthracite','Grey'],['abalone','Grey'],
   ['ash','Grey'],['pewter','Grey'],['graphite','Grey'],['gunmetal','Grey'],
-  ['grey','Grey'],['gray','Grey'],['tan','Tan'],['sand','Tan'],['khaki','Tan'],
-  ['almond','Tan'],['biscuit','Tan'],['putty','Tan'],
-  ['beige','Beige'],['nude','Beige'],['black','Black'],['onyx','Black'],['jet','Black'],
+  ['dove','Grey'],['smoke','Grey'],['grey','Grey'],['gray','Grey'],['stone','Beige'],
+  ['black','Black'],['onyx','Black'],['jet','Black'],['ebony','Black'],['caviar','Black'],
+  ['gold','Gold'],['brass','Gold'],
+  ['silver','Silver'],['platinum','Silver'],['chrome','Silver'],['sterling','Silver'],
+  ['metallic','Metallic'],['iridescent','Metallic'],
   ['butter','Yellow'],['mustard','Yellow'],['lemon','Yellow'],['canary','Yellow'],
-  ['honey','Yellow'],['saffron','Yellow'],['yellow','Yellow'],['gold','Yellow'],['brass','Yellow'],
-  ['white','White'],['silver','Silver'],
-  ['green','Green'],['forest green','Green'],['olive','Green'],['emerald','Green'],
-  ['hunter green','Green'],['army green','Green'],['moss','Green'],['lime','Green'],
-  ['chartreuse','Green'],['sage','Green'],['mint','Green'],['teal','Green'],
+  ['honey','Yellow'],['saffron','Yellow'],['citron','Yellow'],['yellow','Yellow'],
+  ['forest green','Green'],['olive','Green'],['emerald','Green'],['jade','Green'],
+  ['hunter green','Green'],['army green','Green'],['moss','Green'],['pine','Green'],
+  ['lime','Green'],['chartreuse','Green'],['sage','Green'],['mint','Green'],['green','Green'],
   ['purple','Purple'],['violet','Purple'],['lilac','Purple'],['lavender','Purple'],
   ['plum','Purple'],['mauve','Purple'],['eggplant','Purple'],['aubergine','Purple'],
-  ['orchid','Purple'],['orange','Orange'],
-  ['tiger camo','Multi'],['camo','Multi'],['camouflage','Multi'],
-  ['leopard','Multi'],['zebra','Multi'],['floral','Multi'],
-  ['plaid','Multi'],['stripe','Multi'],['tie dye','Multi'],['multi','Multi']
+  ['amethyst','Purple'],['orchid','Purple'],['orange','Orange'],
+  ['tiger camo','Green'],['camo','Green'],['camouflage','Green'],
+  ['rainbow','Multi'],['tie dye','Multi'],['multicolor','Multi'],['multi','Multi']
 ];
 
-/* Semantic fashion/vendor vocabulary. Each entry has a canonical customer
-   name, family and a confidence contribution. */
+/* Semantic fashion/vendor vocabulary. */
 const SENSE_MAP = [
-  {terms:['blu notte','blunotte','midnight blue','bleu nuit','navy blue'], name:'Midnight Blue', family:'Blue', score:98},
+  {terms:['blu notte','blunotte','midnight blue','bleu nuit'], name:'Midnight Blue', family:'Blue', score:98},
+  {terms:['navy blue'], name:'Navy Blue', family:'Blue', score:98},
   {terms:['blu marino','blue marine','marine','navy'], name:'Navy', family:'Blue', score:98},
   {terms:['petrolio','petrol','petrol blue'], name:'Petrol Blue', family:'Blue', score:96},
-  {terms:['azzurro','sky blue','celeste'], name:'Sky Blue', family:'Blue', score:96},
+  {terms:['azzurro','sky blue','celeste'], name:'Sky Blue', family:'Blue', score:97},
   {terms:['royal blue','bluette'], name:'Royal Blue', family:'Blue', score:97},
   {terms:['powder blue'], name:'Powder Blue', family:'Blue', score:97},
+  {terms:['baby blue'], name:'Baby Blue', family:'Blue', score:97},
   {terms:['turquoise'], name:'Turquoise', family:'Blue', score:97},
+  {terms:['teal'], name:'Teal', family:'Blue', score:97},
   {terms:['indigo'], name:'Indigo', family:'Blue', score:97},
   {terms:['cobalt'], name:'Cobalt', family:'Blue', score:97},
   {terms:['cerulean'], name:'Cerulean', family:'Blue', score:96},
+  {terms:['sapphire'], name:'Sapphire', family:'Blue', score:96},
+  {terms:['azure'], name:'Azure', family:'Blue', score:96},
   {terms:['aqua'], name:'Aqua', family:'Blue', score:96},
   {terms:['cyan'], name:'Cyan', family:'Blue', score:96},
   {terms:['denim'], name:'Denim', family:'Blue', score:96},
   {terms:['blu','blue'], name:'Blue', family:'Blue', score:95},
 
   {terms:['verde bosco','forest green'], name:'Forest Green', family:'Green', score:98},
-  {terms:['verde oliva','olive'], name:'Olive', family:'Green', score:97},
-  {terms:['verde salvia','sage'], name:'Sage', family:'Green', score:97},
-  {terms:['emerald'], name:'Emerald', family:'Green', score:97},
+  {terms:['verde oliva','olive green','olive'], name:'Olive', family:'Green', score:97},
+  {terms:['verde salvia','sage green','sage'], name:'Sage', family:'Green', score:97},
+  {terms:['emerald green','emerald'], name:'Emerald', family:'Green', score:97},
+  {terms:['jade'], name:'Jade', family:'Green', score:97},
   {terms:['hunter green'], name:'Hunter Green', family:'Green', score:97},
-  {terms:['army green'], name:'Army Green', family:'Green', score:97},
+  {terms:['army green','army'], name:'Army Green', family:'Green', score:97},
   {terms:['moss'], name:'Moss', family:'Green', score:96},
+  {terms:['pine'], name:'Pine', family:'Green', score:96},
   {terms:['lime'], name:'Lime', family:'Green', score:96},
   {terms:['chartreuse'], name:'Chartreuse', family:'Green', score:96},
   {terms:['mint'], name:'Mint', family:'Green', score:96},
-  {terms:['teal'], name:'Teal', family:'Green', score:96},
+  {terms:['verde','green'], name:'Green', family:'Green', score:95},
 
+  {terms:['rose gold'], name:'Rose Gold', family:'Gold', score:99},
   {terms:['cipria','powder pink'], name:'Powder Pink', family:'Pink', score:97},
   {terms:['rosa antico','antique pink'], name:'Antique Pink', family:'Pink', score:97},
   {terms:['dusty pink'], name:'Dusty Pink', family:'Pink', score:99},
+  {terms:['dusty rose'], name:'Dusty Rose', family:'Pink', score:99},
   {terms:['blush'], name:'Blush', family:'Pink', score:97},
+  {terms:['coral'], name:'Coral', family:'Pink', score:97},
+  {terms:['salmon'], name:'Salmon', family:'Pink', score:96},
   {terms:['rose'], name:'Rose', family:'Pink', score:96},
   {terms:['fuchsia'], name:'Fuchsia', family:'Pink', score:97},
   {terms:['magenta'], name:'Magenta', family:'Pink', score:96},
   {terms:['rosa','pink'], name:'Pink', family:'Pink', score:95},
 
-  {terms:['bordeaux','burgundy','wine'], name:'Bordeaux', family:'Red', score:97},
+  {terms:['bordeaux'], name:'Bordeaux', family:'Red', score:97},
+  {terms:['burgundy'], name:'Burgundy', family:'Red', score:97},
+  {terms:['maroon'], name:'Maroon', family:'Red', score:97},
+  {terms:['wine'], name:'Wine', family:'Red', score:97},
   {terms:['crimson'], name:'Crimson', family:'Red', score:97},
   {terms:['scarlet'], name:'Scarlet', family:'Red', score:97},
   {terms:['ruby'], name:'Ruby', family:'Red', score:97},
   {terms:['cherry'], name:'Cherry', family:'Red', score:96},
-  {terms:['rosso','red'], name:'Red', family:'Red', score:96},
+  {terms:['berry'], name:'Berry', family:'Red', score:96},
   {terms:['oxblood'], name:'Oxblood', family:'Red', score:98},
   {terms:['carmine'], name:'Carmine', family:'Red', score:98},
+  {terms:['rosso','red'], name:'Red', family:'Red', score:96},
 
   {terms:['amber'], name:'Amber', family:'Orange', score:97},
   {terms:['ochre'], name:'Ochre', family:'Orange', score:97},
@@ -371,10 +1522,7 @@ const SENSE_MAP = [
   {terms:['apricot'], name:'Apricot', family:'Orange', score:97},
   {terms:['peach'], name:'Peach', family:'Orange', score:97},
   {terms:['tangerine'], name:'Tangerine', family:'Orange', score:97},
-  {terms:['terracotta'], name:'Terracotta', family:'Orange', score:97},
-  {terms:['coral'], name:'Coral', family:'Orange', score:97},
-  {terms:['copper'], name:'Copper', family:'Orange', score:97},
-  {terms:['ruggine','rust'], name:'Rust', family:'Orange', score:97},
+  {terms:['arancio','arancione','orange'], name:'Orange', family:'Orange', score:96},
 
   {terms:['testa di moro','t.moro'], name:'Testa Di Moro', family:'Brown', score:99},
   {terms:['cuoio'], name:'Cuoio', family:'Brown', score:98},
@@ -383,24 +1531,42 @@ const SENSE_MAP = [
   {terms:['mocha'], name:'Mocha', family:'Brown', score:97},
   {terms:['chocolate'], name:'Chocolate', family:'Brown', score:97},
   {terms:['coffee'], name:'Coffee', family:'Brown', score:97},
-  {terms:['caramel'], name:'Caramel', family:'Brown', score:97},
-  {terms:['toffee'], name:'Toffee', family:'Brown', score:97},
+  {terms:['cocoa'], name:'Cocoa', family:'Brown', score:97},
   {terms:['chestnut'], name:'Chestnut', family:'Brown', score:97},
   {terms:['mahogany'], name:'Mahogany', family:'Brown', score:97},
   {terms:['walnut'], name:'Walnut', family:'Brown', score:97},
   {terms:['bronze'], name:'Bronze', family:'Brown', score:97},
-  {terms:['sabbia','sand'], name:'Sand', family:'Tan', score:97},
-  {terms:['khaki'], name:'Khaki', family:'Tan', score:97},
-  {terms:['almond'], name:'Almond', family:'Tan', score:96},
-  {terms:['putty'], name:'Putty', family:'Tan', score:96},
-  {terms:['camel'], name:'Camel', family:'Brown', score:97},
+  {terms:['copper'], name:'Copper', family:'Brown', score:97},
+  {terms:['terracotta'], name:'Terracotta', family:'Brown', score:97},
+  {terms:['ruggine','rust'], name:'Rust', family:'Brown', score:97},
   {terms:['taupe'], name:'Taupe', family:'Brown', score:97},
   {terms:['burnt sienna'], name:'Burnt Sienna', family:'Brown', score:98},
   {terms:['sienna'], name:'Sienna', family:'Brown', score:97},
   {terms:['brown'], name:'Brown', family:'Brown', score:96},
 
+  {terms:['tan'], name:'Tan', family:'Tan', score:97},
+  {terms:['camel'], name:'Camel', family:'Tan', score:97},
+  {terms:['fawn'], name:'Fawn', family:'Tan', score:97},
+  {terms:['khaki'], name:'Khaki', family:'Tan', score:97},
+  {terms:['caramel'], name:'Caramel', family:'Tan', score:97},
+  {terms:['toffee'], name:'Toffee', family:'Tan', score:97},
+  {terms:['suede'], name:'Suede', family:'Tan', score:96},
+  {terms:['biscuit'], name:'Biscuit', family:'Tan', score:96},
+
+  {terms:['beige'], name:'Beige', family:'Beige', score:96},
+  {terms:['ecru','écru'], name:'Ecru', family:'Beige', score:98},
+  {terms:['sabbia','sand'], name:'Sand', family:'Beige', score:97},
+  {terms:['oatmeal','oat'], name:'Oatmeal', family:'Beige', score:97},
+  {terms:['champagne'], name:'Champagne', family:'Beige', score:97},
+  {terms:['linen'], name:'Linen', family:'Beige', score:96},
+  {terms:['almond'], name:'Almond', family:'Beige', score:96},
+  {terms:['putty'], name:'Putty', family:'Beige', score:96},
+  {terms:['bisque'], name:'Bisque', family:'Beige', score:96},
+  {terms:['buff'], name:'Buff', family:'Beige', score:96},
+
   {terms:['cobblestone','cobble stone'], name:'Cobblestone', family:'Grey', score:97},
-  {terms:['stone grey','stone gray','stone'], name:'Stone', family:'Grey', score:97},
+  {terms:['stone grey','stone gray'], name:'Stone Grey', family:'Grey', score:98},
+  {terms:['stone'], name:'Stone', family:'Beige', score:96},
   {terms:['slate'], name:'Slate', family:'Grey', score:97},
   {terms:['pebble'], name:'Pebble', family:'Grey', score:97},
   {terms:['ash'], name:'Ash', family:'Grey', score:96},
@@ -410,62 +1576,73 @@ const SENSE_MAP = [
   {terms:['grigio fumo','smoke grey','smoke gray'], name:'Smoke Grey', family:'Grey', score:98},
   {terms:['antracite','anthracite'], name:'Anthracite', family:'Grey', score:98},
   {terms:['charcoal'], name:'Charcoal', family:'Grey', score:98},
+  {terms:['dove'], name:'Dove', family:'Grey', score:96},
   {terms:['grigio','gris','grey','gray'], name:'Grey', family:'Grey', score:96},
 
-  {terms:['panna','cream','crema'], name:'Cream', family:'Off White', score:97},
-  {terms:['avorio','ivory'], name:'Ivory', family:'Off White', score:98},
-  {terms:['ecru','écru'], name:'Ecru', family:'Off White', score:98},
-  {terms:['champagne'], name:'Champagne', family:'Off White', score:97},
-  {terms:['bone'], name:'Bone', family:'Off White', score:97},
-  {terms:['oatmeal','oat'], name:'Oatmeal', family:'Off White', score:97},
-  {terms:['pearl'], name:'Pearl', family:'Off White', score:97},
-  {terms:['alabaster'], name:'Alabaster', family:'Off White', score:97},
+  {terms:['off white'], name:'Off White', family:'White', score:98},
+  {terms:['panna','cream','crema'], name:'Cream', family:'White', score:97},
+  {terms:['avorio','ivory'], name:'Ivory', family:'White', score:98},
+  {terms:['bone'], name:'Bone', family:'White', score:97},
+  {terms:['pearl'], name:'Pearl', family:'White', score:97},
+  {terms:['alabaster'], name:'Alabaster', family:'White', score:97},
+  {terms:['chalk'], name:'Chalk', family:'White', score:97},
+  {terms:['snow'], name:'Snow', family:'White', score:97},
+  {terms:['porcelain'], name:'Porcelain', family:'White', score:97},
   {terms:['bianco','blanc','white'], name:'White', family:'White', score:96},
+
   {terms:['nero','noir','black'], name:'Black', family:'Black', score:97},
   {terms:['onyx'], name:'Onyx', family:'Black', score:97},
+  {terms:['jet'], name:'Jet', family:'Black', score:97},
+  {terms:['ebony'], name:'Ebony', family:'Black', score:97},
+
   {terms:['argento','silver'], name:'Silver', family:'Silver', score:97},
-  {terms:['oro','gold'], name:'Gold', family:'Yellow', score:97},
-  {terms:['brass'], name:'Brass', family:'Yellow', score:97},
+  {terms:['platinum'], name:'Platinum', family:'Silver', score:97},
+  {terms:['chrome'], name:'Chrome', family:'Silver', score:97},
+  {terms:['sterling'], name:'Sterling', family:'Silver', score:97},
+  {terms:['oro','gold'], name:'Gold', family:'Gold', score:97},
+  {terms:['brass'], name:'Brass', family:'Gold', score:97},
+  {terms:['metallic'], name:'Metallic', family:'Metallic', score:95},
+  {terms:['iridescent'], name:'Iridescent', family:'Metallic', score:95},
+
   {terms:['mustard'], name:'Mustard', family:'Yellow', score:97},
   {terms:['butter'], name:'Butter', family:'Yellow', score:97},
   {terms:['lemon'], name:'Lemon', family:'Yellow', score:96},
   {terms:['honey'], name:'Honey', family:'Yellow', score:96},
+  {terms:['canary'], name:'Canary', family:'Yellow', score:96},
+  {terms:['saffron'], name:'Saffron', family:'Yellow', score:96},
   {terms:['giallo','yellow'], name:'Yellow', family:'Yellow', score:96},
-  {terms:['verde','green'], name:'Green', family:'Green', score:96},
-  {terms:['arancio','arancione','orange'], name:'Orange', family:'Orange', score:96},
+
   {terms:['plum'], name:'Plum', family:'Purple', score:97},
   {terms:['mauve'], name:'Mauve', family:'Purple', score:97},
   {terms:['eggplant','aubergine'], name:'Eggplant', family:'Purple', score:97},
+  {terms:['amethyst'], name:'Amethyst', family:'Purple', score:97},
   {terms:['orchid'], name:'Orchid', family:'Purple', score:96},
-  {terms:['viola','violet','purple'], name:'Purple', family:'Purple', score:96},
+  {terms:['violet'], name:'Violet', family:'Purple', score:96},
+  {terms:['viola','purple'], name:'Purple', family:'Purple', score:96},
   {terms:['lilla','lilac'], name:'Lilac', family:'Purple', score:96},
   {terms:['lavender'], name:'Lavender', family:'Purple', score:96},
-  {terms:['beige'], name:'Beige', family:'Beige', score:96},
 
-  {terms:['tiger camo'], name:'Tiger Camo', family:'Multi', score:97},
-  {terms:['camo','camouflage'], name:'Camo', family:'Multi', score:96},
-  {terms:['leopard'], name:'Leopard', family:'Multi', score:96},
-  {terms:['zebra'], name:'Zebra', family:'Multi', score:96},
-  {terms:['floral'], name:'Floral', family:'Multi', score:96},
-  {terms:['plaid'], name:'Plaid', family:'Multi', score:96},
-  {terms:['stripe','striped'], name:'Stripe', family:'Multi', score:96},
+  {terms:['tiger camo'], name:'Tiger Camo', family:'Green', score:97},
+  {terms:['camo','camouflage'], name:'Camo', family:'Green', score:96},
+  {terms:['rainbow'], name:'Rainbow', family:'Multi', score:97},
   {terms:['tie dye','tiedye'], name:'Tie Dye', family:'Multi', score:96},
-  {terms:['multi','multicolor','multicolour'], name:'Multi', family:'Multi', score:96}
+  {terms:['multi','multicolor','multicolour'], name:'Multi', family:'Multi', score:95}
 ];
 
 const MODIFIERS = {
   'light':'Light','pale':'Pale','dark':'Dark','deep':'Deep','bright':'Bright',
   'medium':'Medium','mid':'Medium','soft':'Soft','dusty':'Dusty','muted':'Muted',
   'pastel':'Pastel','vintage':'Vintage','washed':'Washed','smoke':'Smoke',
-  'smoky':'Smoky','neon':'Neon','powder':'Powder','burnt':'Burnt','warm':'Warm',
-  'cool':'Cool','heather':'Heather','off':'Off','antique':'Antique','brushed':'Brushed'
+  'smoky':'Smoky','neon':'Neon','fluorescent':'Fluorescent','powder':'Powder',
+  'burnt':'Burnt','warm':'Warm','cool':'Cool','heather':'Heather','off':'Off',
+  'antique':'Antique','brushed':'Brushed'
 };
 
 const COMPOUNDS = [
-  'TESTA DI MORO','DUSTY PINK','BURNT SIENNA','FLAME RED','NAVY BLUE',
-  'OFF WHITE','MIDNIGHT BLUE','POWDER BLUE','POWDER PINK','FOREST GREEN',
-  'SMOKE GREY','SMOKE GRAY','PETROL BLUE','ROYAL BLUE','ANTIQUE PINK',
-  'BURNED SIENNA','HUNTER GREEN','ARMY GREEN','BURNT ORANGE','TIGER CAMO',
+  'TESTA DI MORO','DUSTY PINK','DUSTY ROSE','ROSE GOLD','BURNT SIENNA','FLAME RED',
+  'NAVY BLUE','OFF WHITE','MIDNIGHT BLUE','POWDER BLUE','POWDER PINK','FOREST GREEN',
+  'SMOKE GREY','SMOKE GRAY','STONE GREY','PETROL BLUE','ROYAL BLUE','SKY BLUE',
+  'BABY BLUE','ANTIQUE PINK','HUNTER GREEN','ARMY GREEN','BURNT ORANGE','TIGER CAMO',
   'TIE DYE'
 ];
 
@@ -475,398 +1652,1559 @@ const LANG_ALIASES = {
   'VIOLA':'PURPLE','ARANCIO':'ORANGE','ORO':'GOLD','ARGENTO':'SILVER',
   'NOIR':'BLACK','BLANC':'WHITE','ROUGE':'RED','VERT':'GREEN','JAUNE':'YELLOW',
   'GRIS':'GREY','MARRON':'BROWN','AZUL':'BLUE','BLANCO':'WHITE','NEGRO':'BLACK',
-  'AMARILLO':'YELLOW','SCHWARZ':'BLACK','WEISS':'WHITE','ROT':'RED',
-  'BLAU':'BLUE','GRAU':'GREY','BRAUN':'BROWN','GELB':'YELLOW'
+  'AVORIO':'IVORY','BORGOGNA':'BURGUNDY','AMARILLO':'YELLOW','SCHWARZ':'BLACK',
+  'WEISS':'WHITE','ROT':'RED','BLAU':'BLUE','GRAU':'GREY','BRAUN':'BROWN','GELB':'YELLOW'
 };
 
-function titleCase(s){
-  return s.toLowerCase().replace(/\b[\p{L}]/gu,c=>c.toUpperCase());
+function titleCaseWithAnd(s) {
+  return s
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w, idx) => (w === 'and' && idx > 0 ? 'and' : w.replace(/^[\p{L}]/u, c => c.toUpperCase())))
+    .join(' ');
 }
-function normalizeUnicode(s){
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+function normalizeUnicode(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
-function cleanPunctuation(s){
-  return s.replace(/[-\u2013\u2014/\\,.#()"'`_+:;]/g,' ').replace(/\s+/g,' ').trim();
+
+function cleanPunctuation(s) {
+  return normalizeUnicode(s)
+    .replace(/[-\u2013\u2014/\\,.#()"'`_+:;|!?[\]{}*~@$%^=<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
+
+function trimTo30Words(str) {
+  const words = String(str || '').split(/\s+/).filter(Boolean);
+  while (words.length > 1 && words.join(' ').length > 30) {
+    words.pop();
+    while (words.length && words[words.length - 1].toLowerCase() === 'and') {
+      words.pop();
+    }
+  }
+  const joined = words.join(' ');
+  return joined.length > 30 ? joined.slice(0, 30).trim() : joined;
+}
+
+/* Enforce strict output rules on customer-facing colors and families:
+   - Nude -> Tan
+   - & -> and
+   - No digits or special characters
+   - <= 30 character limit without mid-word cuts */
+function sanitizeCustomerFacing(text) {
+  if (!text || text === '—') return '—';
+  let t = normalizeUnicode(text)
+    .replace(/\bB\s*[&/+]\s*W\b/gi, ' Black and White ')
+    .replace(/\bNudes?\b/gi, 'Tan')
+    .replace(/&|\+/g, ' and ');
+  t = cleanPunctuation(t);
+
+  const tokens = t
+    .split(/\s+/)
+    .map(w => w.replace(/[^A-Za-z]/g, ''))
+    .filter(Boolean);
+
+  const dedup = [];
+  for (const w of tokens) {
+    const lw = w.toLowerCase();
+    if (lw === 'and') {
+      if (!dedup.length || dedup[dedup.length - 1].toLowerCase() === 'and') continue;
+      dedup.push('and');
+    } else {
+      if (dedup.length && dedup[dedup.length - 1].toLowerCase() === lw) continue;
+      dedup.push(w);
+    }
+  }
+  while (dedup.length && dedup[dedup.length - 1].toLowerCase() === 'and') dedup.pop();
+  while (dedup.length && dedup[0].toLowerCase() === 'and') dedup.shift();
+
+  if (!dedup.length) return '—';
+  return trimTo30Words(titleCaseWithAnd(dedup.join(' ')));
+}
+
+function sanitizeColorFamily(fam) {
+  if (!fam || fam === '—') return 'Other';
+  let f = normalizeUnicode(fam).trim();
+  if (/^beige\s*\/\s*neutral$/i.test(f)) return 'Beige';
+  if (/^off[\s-]*white$/i.test(f)) return 'White';
+  f = sanitizeCustomerFacing(f);
+  return f === '—' ? 'Other' : f;
+}
+
 /* Whole-word / whole-phrase boundary match so "ash" never matches inside "washed". */
-function hasWordOrPhrase(text, phrase){
-  const escaped=normalizeUnicode(phrase).toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  if(!escaped) return false;
-  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`,'i').test(normalizeUnicode(text).toLowerCase());
+function hasWordOrPhrase(text, phrase) {
+  const escaped = normalizeUnicode(phrase).toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!escaped) return false;
+  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(normalizeUnicode(text).toLowerCase());
 }
-function isCodeToken(t){
+
+function findPhraseIndex(text, phrase) {
+  const escaped = normalizeUnicode(phrase).toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!escaped) return 9999;
+  const m = new RegExp(`(?:^|[^a-z0-9])(${escaped})(?:$|[^a-z0-9])`, 'i').exec(normalizeUnicode(text).toLowerCase());
+  return m ? m.index : 9999;
+}
+
+function isCodeToken(t) {
   return /^\d+$/.test(t) || /\d/.test(t) || /^[A-Z]{1,2}\d+[A-Z0-9]*$/i.test(t);
 }
-function stripNoise(text, expandedLog){
-  let t=text.replace(/\bNude\b/gi,'Tan').replace(/&/g,' and ');
+
+function stripNoise(text, expandedLog) {
+  let t = normalizeUnicode(text)
+    .replace(/\bB\s*[&/+]\s*W\b/gi, ' Black and White ')
+    .replace(/\bNudes?\b/gi, 'Tan')
+    .replace(/&|\+/g, ' and ');
 
   // 1. Expand dotted shortforms (e.g., T.MORO) before punctuation cleanup strips periods
-  const dottedKeys=Object.keys(COLOR_MAP)
-    .filter(k=>k.includes('.'))
-    .sort((a,b)=>b.length-a.length);
-  for(const k of dottedKeys){
-    const escaped=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    const rx=new RegExp('(^|[^A-Za-z0-9])'+escaped+'(?=[^A-Za-z0-9]|$)','gi');
-    if(rx.test(t)){
-      if(expandedLog) expandedLog.push(`${k} → ${COLOR_MAP[k]}`);
-      t=t.replace(rx,'$1'+COLOR_MAP[k]);
+  const dottedKeys = Object.keys(COLOR_MAP)
+    .filter(k => k.includes('.'))
+    .sort((a, b) => b.length - a.length);
+  for (const k of dottedKeys) {
+    const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const rx = new RegExp('(^|[^A-Za-z0-9])' + escaped + '(?=[^A-Za-z0-9]|$)', 'gi');
+    if (rx.test(t)) {
+      if (expandedLog) expandedLog.push(`${k} → ${COLOR_MAP[k]}`);
+      t = t.replace(rx, '$1' + COLOR_MAP[k]);
     }
   }
 
-  t=cleanPunctuation(t);
-  const tokens=t.split(/\s+/).filter(Boolean);
-  const out=[];
-  for(let token of tokens){
-    const upper=token.toUpperCase();
+  t = cleanPunctuation(t);
+  const tokens = t.split(/\s+/).filter(Boolean);
+  const out = [];
 
-    // 2. Direct shortform/typo match (runs BEFORE length & noise filters)
-    if(COLOR_MAP[upper]){
-      if(expandedLog) expandedLog.push(`${upper} → ${COLOR_MAP[upper]}`);
+  for (const token of tokens) {
+    const upper = token.toUpperCase();
+    if (upper === 'AND') {
+      if (out.length && out[out.length - 1].toLowerCase() !== 'and') out.push('and');
+      continue;
+    }
+
+    // 2. Direct shortform/typo match
+    if (COLOR_MAP[upper]) {
+      if (expandedLog) expandedLog.push(`${upper} → ${COLOR_MAP[upper]}`);
       out.push(COLOR_MAP[upper]);
       continue;
     }
 
-    // 3. Glued alphanumeric shortforms (e.g., YLLW01 -> Yellow, BRWN2 -> Brown)
-    const alphaMatch=upper.match(/^([A-Z]+)\d+$/) || upper.match(/^\d+([A-Z]+)$/);
-    if(alphaMatch && COLOR_MAP[alphaMatch[1]]){
-      if(expandedLog) expandedLog.push(`${upper} → ${COLOR_MAP[alphaMatch[1]]}`);
-      out.push(COLOR_MAP[alphaMatch[1]]);
-      continue;
-    }
-
-    if(isCodeToken(token)) continue;
-    if(token.length===1 && /[A-Za-z]/.test(token)) continue;
-    // 4. Drop any unrecognized 2-letter vendor/size codes (e.g., DM, BR, XS, XL) unless a connector word
-    if(token.length===2 && /^[A-Za-z]{2}$/.test(token) && !CONNECTOR_WORDS.has(upper)) continue;
-    if(NOISE_WORDS.has(upper)) continue;
-    out.push(token);
-  }
-  return out.join(' ');
-}
-function findSense(text){
-  const normalized=normalizeUnicode(text).toLowerCase();
-  let best=null;
-  for(const item of SENSE_MAP){
-    for(const term of item.terms){
-      const nt=normalizeUnicode(term).toLowerCase();
-      if(hasWordOrPhrase(normalized, nt)){
-        const exactBonus=normalized.trim()===nt ? 3 : 0;
-        const score=item.score+exactBonus+(nt.includes(' ') ? 1 : 0);
-        if(!best || score>best.score || (score===best.score && nt.length>best.term.length)){
-          best={...item,term};
-        }
+    // 3. Glued alphanumeric shortforms (e.g., YLLW01 -> Yellow, 0ECRU -> Ecru)
+    const alphaMatch = upper.match(/^([A-Z]+)\d+$/) || upper.match(/^\d+([A-Z]+)$/);
+    if (alphaMatch) {
+      const stem = alphaMatch[1];
+      if (COLOR_MAP[stem]) {
+        if (expandedLog) expandedLog.push(`${upper} → ${COLOR_MAP[stem]}`);
+        out.push(COLOR_MAP[stem]);
+        continue;
+      }
+      if (stem.length >= 4 && KNOWN_RAW_STEMS.has(stem.toLowerCase())) {
+        out.push(stem);
+        continue;
       }
     }
+
+    if (isCodeToken(token)) continue;
+    if (token.length === 1 && /[A-Za-z]/.test(token)) continue;
+    if (token.length === 2 && /^[A-Za-z]{2}$/.test(token) && !CONNECTOR_WORDS.has(upper)) continue;
+    if (NOISE_WORDS.has(upper)) continue;
+    out.push(token);
   }
-  return best;
+
+  while (out.length && out[out.length - 1].toLowerCase() === 'and') out.pop();
+  while (out.length && out[0].toLowerCase() === 'and') out.shift();
+  return out.join(' ');
 }
-function familyFromFacing(facing){
-  for(const term of OFF_WHITE_TERMS){
-    if(hasWordOrPhrase(facing, term)) return 'Off White';
-  }
-  for(const [match,fam] of FAMILY_RULES){
-    if(hasWordOrPhrase(facing, match)) return fam;
+
+function familyFromFacing(facing) {
+  for (const [match, fam] of FAMILY_RULES) {
+    if (hasWordOrPhrase(facing, match)) return fam;
   }
   return 'Other';
 }
-function legacyExtract(raw){
-  let segments=raw.split(/\|+/).map(s=>s.trim()).filter(Boolean);
-  let cleanSegments=segments.map(s=>stripNoise(s)).filter(Boolean);
-  let fullText=cleanSegments.join(' ');
-  let upper=normalizeUnicode(fullText).toUpperCase();
 
-  const extracted=[];
-  for(const phrase of COMPOUNDS){
-    const p=normalizeUnicode(phrase).toUpperCase();
-    if(hasWordOrPhrase(upper, p) && !extracted.includes(phrase)){
+function legacyExtract(raw) {
+  const segments = raw.split(/\|+/).map(s => s.trim()).filter(Boolean);
+  const cleanSegments = segments.map(s => stripNoise(s)).filter(Boolean);
+  const fullText = cleanSegments.join(' ');
+  let upper = normalizeUnicode(fullText).toUpperCase();
+
+  const extracted = [];
+  for (const phrase of COMPOUNDS) {
+    const p = normalizeUnicode(phrase).toUpperCase();
+    if (hasWordOrPhrase(upper, p) && !extracted.includes(phrase)) {
       extracted.push(phrase);
-      const rx=new RegExp('(?:^|[^A-Z0-9])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:$|[^A-Z0-9])','g');
-      upper=upper.replace(rx,' ');
+      const rx = new RegExp('(?:^|[^A-Z0-9])' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^A-Z0-9])', 'g');
+      upper = upper.replace(rx, ' ');
     }
   }
-  for(const word of upper.split(/\s+/).filter(Boolean)){
-    if(!extracted.includes(word)) extracted.push(word);
+  for (const word of upper.split(/\s+/).filter(Boolean)) {
+    if (word !== 'AND' && !extracted.includes(word)) extracted.push(word);
   }
 
-  const kept=[];
-  if(extracted.length>0){
+  const kept = [];
+  if (extracted.length > 0) {
     kept.push(extracted[0]);
-    if(MODIFIERS[extracted[0].toLowerCase()] && extracted.length>1){
+    if (MODIFIERS[extracted[0].toLowerCase()] && extracted.length > 1) {
       kept.push(extracted[1]);
+    } else if (extracted.length > 1 && extracted.length <= 3) {
+      for (let i = 1; i < Math.min(3, extracted.length); i++) kept.push(extracted[i]);
     }
   }
 
-  let final=titleCase(kept.join(' '));
-  if(final.length>30){
-    const words=final.split(' ');
-    while(words.join(' ').length>30 && words.length) words.pop();
-    final=words.join(' ');
-  }
+  const final = sanitizeCustomerFacing(kept.join(' '));
   return final || '—';
 }
-function normalizeKnownWords(text){
-  let s=normalizeUnicode(text).toUpperCase();
-  const replacements=Object.entries(LANG_ALIASES).sort((a,b)=>b[0].length-a[0].length);
-  for(const [from,to] of replacements){
-    s=s.replace(new RegExp('\\b'+from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g'),to);
+
+function normalizeKnownWords(text) {
+  let s = normalizeUnicode(text).toUpperCase();
+  const replacements = Object.entries(LANG_ALIASES).sort((a, b) => b[0].length - a[0].length);
+  for (const [from, to] of replacements) {
+    s = s.replace(new RegExp('\\b' + from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g'), to);
   }
   return s;
 }
-function senseFacing(raw, expandedLog){
-  const cleaned=stripNoise(raw, expandedLog);
-  const normalized=normalizeKnownWords(cleaned);
-  const candidates=[];
 
-  for(const item of SENSE_MAP){
-    for(const term of item.terms){
-      const nt=normalizeKnownWords(term);
-      if(hasWordOrPhrase(normalized, nt)){
-        candidates.push({item,term,score:item.score+(nt.includes(' ')?2:0)});
+/* Resolves up to 3 core colors in input appearance order (Option B primary color dominance). */
+function senseFacing(raw, expandedLog) {
+  const cleaned = stripNoise(raw, expandedLog);
+  const normalized = normalizeKnownWords(cleaned);
+  const candidates = [];
+
+  for (const item of SENSE_MAP) {
+    for (const term of item.terms) {
+      const nt = normalizeKnownWords(term);
+      if (hasWordOrPhrase(normalized, nt)) {
+        const pos = findPhraseIndex(normalized, nt);
+        candidates.push({
+          item,
+          term,
+          pos,
+          score: item.score + (nt.includes(' ') ? 2 : 0)
+        });
       }
     }
   }
-  candidates.sort((a,b)=>b.score-a.score || b.term.length-a.term.length);
 
-  const chosen=[];
-  for(const c of candidates){
-    const already=chosen.some(x=>x.item.family===c.item.family || hasWordOrPhrase(x.term, c.term) || hasWordOrPhrase(c.term, x.term));
-    if(!already) chosen.push(c);
-    if(chosen.length===2) break;
+  // Pick highest-specificity match within each family/overlapping phrase first
+  candidates.sort((a, b) => b.score - a.score || b.term.length - a.term.length || a.pos - b.pos);
+
+  const uniqueMatches = [];
+  for (const c of candidates) {
+    const overlaps = uniqueMatches.some(
+      x => x.item.family === c.item.family || hasWordOrPhrase(x.term, c.term) || hasWordOrPhrase(c.term, x.term)
+    );
+    if (!overlaps) uniqueMatches.push(c);
   }
 
-  if(!chosen.length) return null;
+  if (!uniqueMatches.length) return null;
 
-  let names=chosen.map(x=>x.item.name);
-  const modifierWords=[];
-  for(const [word,canonical] of Object.entries(MODIFIERS)){
-    if(hasWordOrPhrase(cleaned, word) && !names.some(n=>hasWordOrPhrase(n, word))){
+  // Order distinct color families by actual input appearance position & cap at 3 core colors (Rule 2)
+  uniqueMatches.sort((a, b) => a.pos - b.pos || b.score - a.score);
+  const chosen = uniqueMatches.slice(0, 3);
+
+  const names = chosen.map(x => x.item.name);
+  const modifierWords = [];
+  for (const [word, canonical] of Object.entries(MODIFIERS)) {
+    if (hasWordOrPhrase(cleaned, word) && !names.some(n => hasWordOrPhrase(n, word))) {
       modifierWords.push(canonical);
     }
   }
-  if(modifierWords.length && names.length===1 && !names[0].toLowerCase().startsWith(modifierWords[0].toLowerCase())){
-    names[0]=modifierWords[0]+' '+names[0];
+  if (modifierWords.length && names.length === 1 && !names[0].toLowerCase().startsWith(modifierWords[0].toLowerCase())) {
+    names[0] = modifierWords[0] + ' ' + names[0];
   }
 
-  let facing=names.join(' ');
-  if(facing.length>30){
-    const parts=facing.split(' ');
-    while(parts.join(' ').length>30) parts.pop();
-    facing=parts.join(' ');
+  const hasExplicitConnector = /[&/+]|\band\b/i.test(raw);
+  let rawFacing;
+  if (names.length === 2 && hasExplicitConnector) {
+    rawFacing = `${names[0]} and ${names[1]}`;
+  } else if (names.length === 3 && hasExplicitConnector) {
+    const withAnd = `${names[0]} ${names[1]} and ${names[2]}`;
+    rawFacing = withAnd.length <= 30 ? withAnd : names.join(' ');
+  } else {
+    rawFacing = names.join(' ');
+  }
+
+  const facing = sanitizeCustomerFacing(rawFacing);
+  const nonMultiFams = chosen.map(x => x.item.family).filter(f => f !== 'Multi');
+  let family;
+  if (nonMultiFams.length >= 3) {
+    family = 'Multi';
+  } else if (nonMultiFams.length >= 1) {
+    family = nonMultiFams[0]; // Option B: primary/dominant first color family
+  } else {
+    family = chosen[0].item.family;
   }
 
   return {
-    facing:facing || '—',
-    family:chosen[0].item.family,
-    confidence:Math.min(99,Math.max(...chosen.map(x=>x.score))),
-    term:chosen[0].term,
-    candidates:chosen
+    facing: facing || '—',
+    family,
+    confidence: Math.min(99, Math.max(...chosen.map(x => x.score))),
+    term: chosen[0].term,
+    candidates: chosen
   };
 }
 
-function processColorRules(rawInput, mode='sense'){
-  if(!rawInput || !rawInput.trim()){
-    return {facing:'—',family:'—',confidence:0,charLen:0,explanation:'Waiting for input.',detected:'none'};
+function processColorRules(rawInput) {
+  if (!rawInput || !rawInput.trim()) {
+    return { facing: '—', family: '—', confidence: 0, charLen: 0, detected: 'none' };
   }
 
-  const original=rawInput.trim();
-  const expandedLog=[];
-  const legacy=legacyExtract(original);
-  const sense=senseFacing(original, expandedLog);
+  const original = rawInput.trim();
+  const expandedLog = [];
+  const legacy = legacyExtract(original);
+  const sense = senseFacing(original, expandedLog);
 
-  let facing=legacy;
-  let family=familyFromFacing(facing);
-  let confidence=70;
-  let detected='legacy rule';
-  let reasons=[];
+  let facing = legacy;
+  let family = familyFromFacing(facing);
+  let confidence = 70;
+  let detected = 'legacy fallback';
 
-  if(expandedLog.length){
-    reasons.push(`expanded shortforms (${[...new Set(expandedLog)].join(', ')})`);
+  if (sense) {
+    facing = sense.facing;
+    family = sense.family;
+    confidence = sense.confidence;
+    detected = 'built-in engine';
+  } else if (legacy !== '—') {
+    confidence = 80;
   }
 
-  if(mode==='strict'){
-    confidence=legacy==='—'?0:92;
-    detected='strict legacy rules';
-    reasons.push('legacy normalization rules applied');
-  }else if(mode==='smart'){
-    if(sense){
-      facing=sense.facing; family=sense.family; confidence=sense.confidence;
-      detected='semantic vocabulary';
-      reasons.push(`recognized "${sense.term}"`);
-    }else{
-      confidence=legacy==='—'?0:82;
-      detected='legacy + normalization';
-      reasons.push('legacy rules applied');
-    }
-  }else{
-    if(sense){
-      facing=sense.facing; family=sense.family; confidence=sense.confidence;
-      detected='sense engine';
-      reasons.push(`recognized "${sense.term}"`);
-      if(sense.candidates.length>1) reasons.push('resolved up to two color units');
-    }else if(legacy!=='—'){
-      confidence=80; detected='legacy fallback'; reasons.push('no semantic phrase matched; legacy rules retained');
-    }
+  if (facing === '—') {
+    family = 'Other';
+    confidence = 0;
   }
-
-  if(facing==='—'){
-    family='Other'; confidence=0;
-    reasons.push('no recognized color unit');
-  }
-
-  if(rawInput.includes('|')) reasons.push('split supplier pipe segments');
-  if(/\d/.test(rawInput)) reasons.push('removed numeric/style codes');
-  if(/[-\u2013\u2014\/\\#()_,.-]/.test(rawInput)) reasons.push('normalized supplier punctuation');
-
-  const noiseFound=[...NOISE_WORDS].filter(w=>hasWordOrPhrase(rawInput, w));
-  if(noiseFound.length) reasons.push(`removed supplier noise (${noiseFound.slice(0,4).join(', ')})`);
 
   return {
     facing,
     family,
     confidence,
-    charLen:facing==='—'?0:facing.length,
-    detected,
-    explanation:reasons.length ? reasons.join(' · ') : 'normalized color',
-    term:sense?.term || ''
+    charLen: facing === '—' ? 0 : facing.length,
+    detected
   };
 }
 
-/* ---------------- UI ---------------- */
-let mode='sense';
-let lastSingle={facing:'—',family:'—'};
-const $=id=>document.getElementById(id);
-
-function setTime(){
-  $('time').textContent=new Date().toLocaleString();
-}
-setTime();
-
-document.querySelectorAll('.tab').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-    btn.classList.add('active');
-    $(btn.dataset.tab).classList.add('active');
-  });
-});
-
-document.querySelectorAll('.mode').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.mode').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    mode=btn.dataset.mode;
-    runSingle();
-  });
-});
-
-function copyText(text,button){
-  if(!text || text==='—') return;
-  const done=()=>{
-    const old=button.textContent;
-    button.textContent='copied ✓';
-    setTimeout(()=>button.textContent=old,900);
+const KNOWN_VOCAB_WORDS = (() => {
+  const set = new Set();
+  const addPhrase = p => {
+    cleanPunctuation(normalizeUnicode(p).toLowerCase())
+      .split(/\s+/)
+      .filter(Boolean)
+      .forEach(w => set.add(w));
   };
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(text).then(done);
-  }else{
-    const ta=document.createElement('textarea');
-    ta.value=text;document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');done()}catch(e){}
+  FAMILY_RULES.forEach(([m]) => addPhrase(m));
+  SENSE_MAP.forEach(item => {
+    addPhrase(item.name);
+    item.terms.forEach(addPhrase);
+  });
+  Object.keys(MODIFIERS).forEach(addPhrase);
+  Object.values(MODIFIERS).forEach(addPhrase);
+  Object.values(COLOR_MAP).forEach(addPhrase);
+  CONNECTOR_WORDS.forEach(w => set.add(w.toLowerCase()));
+  set.add('and');
+  return set;
+})();
+
+const KNOWN_RAW_STEMS = new Set(KNOWN_VOCAB_WORDS);
+
+/* ============================================================
+   DUAL-PIPELINE: PUBLISHED DATA SOURCES + BUILT-IN ENGINE
+   ============================================================ */
+
+// Indexed maps built from all active published Google Sheets / CSV sources
+const exactSourceMap = new Map();     // cleanPunctuation(rawColor) -> entry
+const strippedSourceMap = new Map();  // cleanPunctuation(stripNoise(rawColor)) -> entry
+let sourceSuggestPool = [];           // array of { raw, facing, family, sourceName } for autocomplete
+
+function lookupInDataSources(rawInput) {
+  if (exactSourceMap.size === 0 && strippedSourceMap.size === 0) return null;
+
+  const exactKey = cleanPunctuation(rawInput.toLowerCase());
+  if (exactKey && exactSourceMap.has(exactKey)) {
+    return { ...exactSourceMap.get(exactKey), matchKind: 'exact' };
+  }
+
+  // Run Built-in Engine noise-stripping & abbreviation expansion, then check Data Sources
+  const stripped = stripNoise(rawInput);
+  const strippedKey = cleanPunctuation(stripped.toLowerCase());
+  if (strippedKey) {
+    if (exactSourceMap.has(strippedKey)) {
+      return { ...exactSourceMap.get(strippedKey), matchKind: 'normalized' };
+    }
+    if (strippedSourceMap.has(strippedKey)) {
+      return { ...strippedSourceMap.get(strippedKey), matchKind: 'stripped' };
+    }
+
+    // Check if leading Built-in Engine modifier (e.g., "Dark", "Light", "Vintage") precedes a Data Source color
+    const words = strippedKey.split(/\s+/);
+    if (words.length >= 2 && MODIFIERS[words[0]]) {
+      const restKey = words.slice(1).join(' ');
+      const baseHit = exactSourceMap.get(restKey) || strippedSourceMap.get(restKey);
+      if (baseHit) {
+        const modWord = MODIFIERS[words[0]];
+        const combinedFacing = hasWordOrPhrase(baseHit.facing, modWord)
+          ? baseHit.facing
+          : sanitizeCustomerFacing(`${modWord} ${baseHit.facing}`);
+        return {
+          facing: combinedFacing,
+          family: baseHit.family,
+          sourceName: baseHit.sourceName,
+          matchKind: 'hybrid-modifier'
+        };
+      }
+    }
+  }
+
+  // Check multi-part vendor strings (e.g., "ABACO BLUE / WHT") combining Data Source + Built-in Engine
+  if (/[\/&+]/.test(rawInput)) {
+    const parts = rawInput.split(/[\/&+]+/).map(p => p.trim()).filter(Boolean);
+    if (parts.length >= 2 && parts.length <= 3) {
+      const resolvedParts = [];
+      let usedSheet = false;
+      for (const part of parts) {
+        const pKey = cleanPunctuation(part.toLowerCase());
+        const pStripped = cleanPunctuation(stripNoise(part).toLowerCase());
+        const sHit = exactSourceMap.get(pKey) || (pStripped && (exactSourceMap.get(pStripped) || strippedSourceMap.get(pStripped)));
+        if (sHit) {
+          usedSheet = true;
+          resolvedParts.push({ facing: sHit.facing, family: sHit.family, ok: true });
+        } else {
+          const eRes = processColorRules(part);
+          if (eRes.facing !== '—' && eRes.family !== 'Other' && eRes.confidence >= 90) {
+            resolvedParts.push({ facing: eRes.facing, family: eRes.family, ok: true });
+          } else {
+            resolvedParts.push({ ok: false });
+          }
+        }
+      }
+      if (usedSheet && resolvedParts.every(p => p.ok)) {
+        const pNames = resolvedParts.map(p => p.facing);
+        const joined = pNames.length === 2
+          ? `${pNames[0]} and ${pNames[1]}`
+          : `${pNames[0]} ${pNames[1]} and ${pNames[2]}`;
+        const facing = sanitizeCustomerFacing(joined.length <= 30 ? joined : pNames.join(' '));
+        const distinctFams = [...new Set(resolvedParts.map(p => p.family).filter(f => f && f !== 'Multi' && f !== 'Other'))];
+        const family = distinctFams.length >= 3 ? 'Multi' : (distinctFams[0] || 'Multi');
+        return {
+          facing,
+          family,
+          sourceName: 'Published source + Built-in engine',
+          matchKind: 'hybrid-multipart'
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+/* Evaluates every color through BOTH Published Data Sources AND the Built-in Color Engine. */
+function evaluateVendorColor(rawInput) {
+  // 1. Always run Built-in Color Intelligence Engine
+  const engineRes = processColorRules(rawInput);
+  const words = cleanPunctuation(engineRes.facing.toLowerCase()).split(/\s+/).filter(Boolean);
+  const allWordsKnown = words.length > 0 && words.every(w => KNOWN_VOCAB_WORDS.has(w));
+  const engineConfident = engineRes.facing !== '—' && engineRes.family !== 'Other' && (engineRes.confidence >= 90 || allWordsKnown);
+
+  // 2. Always query Published Data Sources
+  const sourceHit = lookupInDataSources(rawInput);
+
+  // 3. Merge & cross-validate Data Source + Built-in Engine outputs
+  if (sourceHit) {
+    let facing = sanitizeCustomerFacing(sourceHit.facing);
+    if (facing === '—' && engineRes.facing !== '—') {
+      facing = engineRes.facing;
+    }
+
+    let family = sanitizeColorFamily(sourceHit.family);
+    if (family === 'Other' && engineRes.family !== 'Other') {
+      family = engineRes.family;
+    } else if (
+      family === 'Multi' &&
+      engineConfident &&
+      engineRes.family !== 'Multi' &&
+      engineRes.family !== 'Other' &&
+      !/\b(multi|multicolor|rainbow|tie dye|combo)\b/i.test(facing) &&
+      (engineRes.candidates ? engineRes.candidates.length < 3 : true)
+    ) {
+      // Check if facing genuinely contains 3+ distinct color families; if not, upgrade legacy Multi default
+      const checkSense = senseFacing(facing, []);
+      if (checkSense && (!checkSense.candidates || checkSense.candidates.length <= 2) && checkSense.family !== 'Multi') {
+        family = checkSense.family;
+      }
+    }
+
+    const viaLabel = sourceHit.matchKind === 'exact'
+      ? `${sourceHit.sourceName} + Built-in rules`
+      : `${sourceHit.sourceName} + Built-in engine`;
+
+    return {
+      facing,
+      family,
+      underReview: facing === '—' || family === 'Other',
+      via: viaLabel
+    };
+  }
+
+  // 4. Built-in Engine resolution when color is not in published sheets
+  return {
+    facing: engineRes.facing,
+    family: engineRes.family,
+    underReview: !engineConfident,
+    via: engineConfident ? 'Built-in engine' : 'Needs review'
+  };
+}
+
+function getSwatchBackground(family, facing = '') {
+  const f = (family || '').toLowerCase();
+  const c = (facing || '').toLowerCase();
+  if (f === 'gold' || c.includes('gold') || c.includes('brass')) {
+    return 'linear-gradient(135deg, #facc15, #ca8a04, #fef08a)';
+  }
+  if (f === 'metallic') {
+    return 'linear-gradient(135deg, #d1d5db, #71717a, #f4f4f5, #a1a1aa)';
+  }
+  switch (f) {
+    case 'black': return '#18202b';
+    case 'white': return '#ffffff';
+    case 'off white': return '#f6f1e3';
+    case 'grey':
+    case 'gray': return '#8b95a3';
+    case 'silver': return 'linear-gradient(135deg, #e5e7eb, #9ca3af, #f3f4f6)';
+    case 'blue': return '#2563eb';
+    case 'green': return '#16a34a';
+    case 'red': return '#dc2626';
+    case 'pink': return '#ec4899';
+    case 'orange': return '#f97316';
+    case 'yellow': return '#eab308';
+    case 'purple': return '#9333ea';
+    case 'brown': return '#78350f';
+    case 'tan': return '#d2b48c';
+    case 'beige':
+    case 'beige / neutral': return '#e5d5b7';
+    case 'multi': return 'conic-gradient(from 180deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444)';
+    default: return 'repeating-linear-gradient(45deg, #f3f4f6, #f3f4f6 3px, #d1d5db 3px, #d1d5db 6px)';
+  }
+}
+
+function createSwatch(family, facing) {
+  const s = document.createElement('span');
+  s.className = 'swatch';
+  s.setAttribute('aria-hidden', 'true');
+  s.style.background = getSwatchBackground(family, facing);
+  return s;
+}
+
+const CANONICAL_POOL = (() => {
+  const map = new Map();
+  for (const item of SENSE_MAP) {
+    map.set(item.name.toLowerCase(), { raw: item.name, facing: item.name, family: item.family, tag: 'Engine' });
+  }
+  for (const [term, fam] of FAMILY_RULES) {
+    const tc = titleCaseWithAnd(term);
+    if (!map.has(tc.toLowerCase())) {
+      map.set(tc.toLowerCase(), { raw: tc, facing: tc, family: fam, tag: 'Engine' });
+    }
+  }
+  return [...map.values()];
+})();
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const v0 = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const v1 = new Array(b.length + 1);
+  for (let i = 0; i < a.length; i++) {
+    v1[0] = i + 1;
+    for (let j = 0; j < b.length; j++) {
+      const cost = a[i] === b[j] ? 0 : 1;
+      v1[j + 1] = Math.min(v1[j] + 1, v0[j + 1] + 1, v0[j] + cost);
+    }
+    for (let j = 0; j <= b.length; j++) v0[j] = v1[j];
+  }
+  return v0[b.length];
+}
+
+function findDidYouMean(raw) {
+  const clean = cleanPunctuation(raw.toLowerCase());
+  if (!clean || clean.length < 3) return [];
+  const scored = [];
+  const seen = new Set();
+
+  for (const entry of CANONICAL_POOL) {
+    const target = entry.raw.toLowerCase();
+    const dist = levenshtein(clean, target);
+    const maxDist = target.length <= 5 ? 2 : 3;
+    if (dist > 0 && dist <= maxDist && !seen.has(target)) {
+      seen.add(target);
+      scored.push({ name: entry.raw, dist });
+    }
+  }
+
+  // Also check top loaded Data Source entries of similar length
+  const maxCheck = Math.min(sourceSuggestPool.length, 25000);
+  for (let i = 0; i < maxCheck; i++) {
+    const entry = sourceSuggestPool[i];
+    const target = entry.key;
+    if (Math.abs(target.length - clean.length) > 2) continue;
+    if (target[0] !== clean[0] && target[target.length - 1] !== clean[clean.length - 1]) continue;
+    const dist = levenshtein(clean, target);
+    if (dist > 0 && dist <= 2 && !seen.has(target)) {
+      seen.add(target);
+      scored.push({ name: entry.raw, dist });
+    }
+  }
+
+  scored.sort((a, b) => a.dist - b.dist || a.name.length - b.name.length);
+  return scored.slice(0, 3).map(s => s.name);
+}
+
+/* ---------------- DOM Controls & Refresh Timestamp ---------------- */
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'nuorder_csv_sources_v2';
+const LEGACY_STORAGE_KEY = 'nuorder_csv_sources';
+const LAST_REFRESH_KEY = 'color_lookup_last_refresh_iso';
+
+let lastSingle = null;
+let lastBatchRows = [];
+let activeSuggestIdx = -1;
+let currentSuggestions = [];
+
+function recordRefreshTimestamp() {
+  const nowIso = new Date().toISOString();
+  try {
+    localStorage.setItem(LAST_REFRESH_KEY, nowIso);
+  } catch (e) {}
+  renderRefreshAttribution(nowIso);
+}
+
+function renderRefreshAttribution(isoOverride) {
+  let iso = isoOverride;
+  if (!iso) {
+    try {
+      iso = localStorage.getItem(LAST_REFRESH_KEY);
+    } catch (e) {}
+  }
+  let dt = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(dt.getTime())) dt = new Date();
+  if (!iso) {
+    try {
+      localStorage.setItem(LAST_REFRESH_KEY, dt.toISOString());
+    } catch (e) {}
+  }
+
+  const formattedDate = dt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+  const formattedFull = dt.toLocaleString('en-US', {
+    dateStyle: 'full',
+    timeStyle: 'short'
+  });
+
+  const el = $('status-right');
+  el.textContent = `Updated by Abdul · ${formattedDate}`;
+  el.title = `Last refreshed: ${formattedFull}`;
+}
+
+/* --- Tabs --- */
+const tabs = [...document.querySelectorAll('.tab')];
+const panels = ['panel-single', 'panel-batch', 'panel-sources'].map($);
+
+function activateTab(tabEl) {
+  tabs.forEach((t, idx) => {
+    const selected = t === tabEl;
+    t.classList.toggle('is-active', selected);
+    t.setAttribute('aria-selected', String(selected));
+    panels[idx].hidden = !selected;
+  });
+}
+
+tabs.forEach((tab, idx) => {
+  tab.addEventListener('click', () => activateTab(tab));
+  tab.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      activateTab(next);
+    }
+  });
+});
+
+/* --- Clipboard --- */
+function copyWithFeedback(text, btn) {
+  if (!text || text === '—') return;
+  const orig = btn.dataset.origLabel || btn.textContent.trim();
+  btn.dataset.origLabel = orig;
+
+  const markDone = ok => {
+    btn.classList.remove('is-done', 'is-failed');
+    btn.classList.add(ok ? 'is-done' : 'is-failed');
+    btn.textContent = ok ? 'Copied ✓' : 'Failed';
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.classList.remove('is-done', 'is-failed');
+      btn.textContent = orig;
+    }, 1100);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => markDone(true), () => markDone(false));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      markDone(document.execCommand('copy'));
+    } catch (e) {
+      markDone(false);
+    }
     ta.remove();
   }
 }
 
-function runSingle(){
-  const raw=$('lookupInput').value;
-  const r=processColorRules(raw,mode);
-  lastSingle=r;
-  $('facing').textContent=r.facing;
-  $('family').textContent=r.family;
-  $('charCount').textContent=`${r.charLen}/30 chars`;
-  $('detected').textContent=`detected ${r.detected}`;
-  const c=$('confidence');
-  c.textContent=`confidence ${r.confidence}%`;
-  c.className='badge '+(r.confidence>=90?'confidence-high':r.confidence>=75?'confidence-mid':'confidence-low');
-  $('explanation').innerHTML=`<strong>interpretation:</strong> ${escapeHtml(r.explanation)}${r.term?`<br><strong>matched:</strong> ${escapeHtml(r.term)}`:''}`;
-  $('copyFacing').disabled=r.facing==='—';
-  $('copyFamily').disabled=r.facing==='—';
-  $('copyBoth').disabled=r.facing==='—';
-}
-function escapeHtml(s){
-  return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+/* --- Live Autocomplete Suggestions (Data Sources + Built-in Engine) --- */
+function closeSuggestions() {
+  const ul = $('suggest');
+  ul.hidden = true;
+  ul.innerHTML = '';
+  activeSuggestIdx = -1;
+  currentSuggestions = [];
 }
 
-$('lookupInput').addEventListener('input',runSingle);
-$('copyFacing').addEventListener('click',()=>copyText(lastSingle.facing,$('copyFacing')));
-$('copyFamily').addEventListener('click',()=>copyText(lastSingle.family,$('copyFamily')));
-$('copyBoth').addEventListener('click',()=>copyText(`${lastSingle.facing}\t${lastSingle.family}`,$('copyBoth')));
+function updateSuggestions(rawQuery) {
+  const q = cleanPunctuation(rawQuery.toLowerCase());
+  if (!q || q.length < 2) {
+    closeSuggestions();
+    return;
+  }
 
-function getBatchData(){
-  return [...document.querySelectorAll('#batchBody tr')].map(tr=>{
-    const c=tr.querySelectorAll('td');
-    return {raw:c[1]?.textContent||'',facing:c[2]?.textContent||'',family:c[3]?.textContent||'',confidence:c[4]?.textContent||''};
-  });
-}
+  const matches = [];
+  const seenKeys = new Set();
 
-function runBatch(){
-  const lines=$('batchInput').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const tbody=$('batchBody');tbody.innerHTML='';
-  lines.forEach((line,i)=>{
-    const r=processColorRules(line,mode);
-    const tr=document.createElement('tr');
-    [i+1,line,r.facing,r.family,r.confidence+'%'].forEach((value,j)=>{
-      const td=document.createElement('td');
-      td.textContent=value;
-      if(j===2){const b=document.createElement('strong');b.textContent=value;td.textContent='';td.appendChild(b)}
-      tr.appendChild(td);
+  // 1. Search Published Data Sources first (prefix matches, then substring matches)
+  for (let i = 0; i < sourceSuggestPool.length && matches.length < 6; i++) {
+    const item = sourceSuggestPool[i];
+    if (item.key.startsWith(q) && item.key !== q && !seenKeys.has(item.key)) {
+      seenKeys.add(item.key);
+      matches.push({ raw: item.raw, facing: item.facing, family: item.family, tag: item.sourceName });
+    }
+  }
+  if (matches.length < 5) {
+    for (let i = 0; i < sourceSuggestPool.length && matches.length < 6; i++) {
+      const item = sourceSuggestPool[i];
+      if (item.key.includes(q) && item.key !== q && !seenKeys.has(item.key)) {
+        seenKeys.add(item.key);
+        matches.push({ raw: item.raw, facing: item.facing, family: item.family, tag: item.sourceName });
+      }
+    }
+  }
+
+  // 2. Search Built-in Engine Canonical Vocabulary
+  for (const item of CANONICAL_POOL) {
+    if (matches.length >= 8) break;
+    const k = item.raw.toLowerCase();
+    if ((k.startsWith(q) || k.includes(q)) && k !== q && !seenKeys.has(k)) {
+      seenKeys.add(k);
+      matches.push(item);
+    }
+  }
+
+  if (!matches.length) {
+    closeSuggestions();
+    return;
+  }
+
+  currentSuggestions = matches;
+  activeSuggestIdx = -1;
+  const ul = $('suggest');
+  ul.innerHTML = '';
+
+  matches.forEach((m, idx) => {
+    const li = document.createElement('li');
+    li.className = 'suggest-item';
+    li.setAttribute('role', 'option');
+
+    const left = document.createElement('span');
+    left.className = 'suggest-main';
+    left.appendChild(createSwatch(m.family, m.facing));
+    const rawSpan = document.createElement('span');
+    rawSpan.className = 'suggest-raw';
+    rawSpan.textContent = m.raw;
+    left.appendChild(rawSpan);
+
+    const right = document.createElement('span');
+    right.className = 'suggest-meta';
+    right.appendChild(document.createTextNode(`${m.facing} · ${m.family}`));
+    const tag = document.createElement('span');
+    tag.className = 'suggest-tag';
+    tag.textContent = m.tag;
+    right.appendChild(tag);
+
+    li.appendChild(left);
+    li.appendChild(right);
+
+    li.addEventListener('mousedown', e => {
+      e.preventDefault();
+      $('query').value = m.raw;
+      closeSuggestions();
+      runSingle(false);
     });
-    tbody.appendChild(tr);
+
+    ul.appendChild(li);
   });
-  $('batchWrap').classList.toggle('hidden',lines.length===0);
-  $('batchCopyFacing').disabled=!lines.length;
-  $('batchCopyFamily').disabled=!lines.length;
-  $('batchCopyBoth').disabled=!lines.length;
+
+  ul.hidden = false;
 }
-$('runBatch').addEventListener('click',runBatch);
-$('clearBatch').addEventListener('click',()=>{
-  $('batchInput').value='';$('batchBody').innerHTML='';$('batchWrap').classList.add('hidden');
-  $('batchCopyFacing').disabled=true;$('batchCopyFamily').disabled=true;$('batchCopyBoth').disabled=true;
-});
-$('batchCopyFacing').addEventListener('click',()=>{
-  const rows=getBatchData();copyText(rows.map(r=>r.facing).join('\n'),$('batchCopyFacing'));
-});
-$('batchCopyFamily').addEventListener('click',()=>{
-  const rows=getBatchData();copyText(rows.map(r=>r.family).join('\n'),$('batchCopyFamily'));
-});
-$('batchCopyBoth').addEventListener('click',()=>{
-  const rows=getBatchData();copyText(rows.map(r=>`${r.facing}\t${r.family}`).join('\n'),$('batchCopyBoth'));
-});
-$('batchInput').addEventListener('keydown',e=>{
-  if(e.ctrlKey && e.key==='Enter'){e.preventDefault();runBatch()}
-});
 
-$('refresh').addEventListener('click',()=>{
-  setTime();
-  $('refresh').textContent='↻ refreshed';
-  setTimeout(()=>$('refresh').textContent='↻ refresh',900);
-});
-$('linkSource').addEventListener('click',()=>{
-  const url=$('sourceUrl').value.trim();
-  if(!url){alert('Paste a published CSV endpoint first.');return}
-  alert('CSV endpoint saved for this session. The deterministic color engine remains the final normalization layer.');
-});
+function highlightSuggestion(newIdx) {
+  const items = [...$('suggest').querySelectorAll('.suggest-item')];
+  if (!items.length) return;
+  activeSuggestIdx = (newIdx + items.length) % items.length;
+  items.forEach((el, idx) => {
+    const active = idx === activeSuggestIdx;
+    el.classList.toggle('is-active', active);
+    if (active) el.scrollIntoView({ block: 'nearest' });
+  });
+}
 
-$('lookupInput').addEventListener('keydown',e=>{
-  if(e.key==='Escape'){e.preventDefault();$('lookupInput').value='';runSingle()}
-  if(e.key==='Enter'){e.preventDefault();copyText(lastSingle.facing,$('copyFacing'))}
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && document.activeElement===document.body){
-    $('lookupInput').value='';runSingle();
+/* --- Single Lookup --- */
+function runSingle(showSuggest = true) {
+  const raw = $('query').value;
+  $('clear-btn').hidden = !raw.length;
+
+  if (!raw.trim()) {
+    $('results').hidden = true;
+    closeSuggestions();
+    lastSingle = null;
+    return;
+  }
+
+  if (showSuggest) {
+    updateSuggestions(raw);
+  }
+
+  const r = evaluateVendorColor(raw);
+  lastSingle = r;
+  $('results').hidden = false;
+
+  const facingEl = $('facing');
+  facingEl.innerHTML = '';
+  const facingMissing = r.facing === '—';
+  facingEl.classList.toggle('is-missing', facingMissing);
+  if (!facingMissing) facingEl.appendChild(createSwatch(r.family, r.facing));
+  facingEl.appendChild(document.createTextNode(r.facing));
+
+  const familyEl = $('family');
+  familyEl.innerHTML = '';
+  const familyMissing = r.underReview;
+  familyEl.classList.toggle('is-missing', familyMissing);
+  if (!familyMissing) familyEl.appendChild(createSwatch(r.family, r.facing));
+  familyEl.appendChild(document.createTextNode(r.family));
+
+  const metaEl = $('resolution-meta');
+  metaEl.innerHTML = '';
+  if (!r.underReview && r.via) {
+    metaEl.appendChild(document.createTextNode('Resolved via '));
+    const badge = document.createElement('span');
+    badge.className = 'source-badge';
+    badge.textContent = r.via;
+    metaEl.appendChild(badge);
+    metaEl.hidden = false;
+  } else {
+    metaEl.hidden = true;
+  }
+
+  $('warn').hidden = !r.underReview;
+
+  const dym = $('dym');
+  dym.innerHTML = '';
+  if (r.underReview) {
+    const suggestions = findDidYouMean(raw);
+    if (suggestions.length) {
+      dym.appendChild(document.createTextNode('Did you mean '));
+      suggestions.forEach((name, i) => {
+        if (i > 0) dym.appendChild(document.createTextNode(i === suggestions.length - 1 ? ' or ' : ', '));
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dym-btn';
+        b.textContent = name;
+        b.addEventListener('click', () => {
+          $('query').value = name;
+          closeSuggestions();
+          runSingle(false);
+          $('query').focus();
+        });
+        dym.appendChild(b);
+      });
+      dym.appendChild(document.createTextNode('?'));
+      dym.hidden = false;
+    } else {
+      dym.hidden = true;
+    }
+  } else {
+    dym.hidden = true;
+  }
+
+  const pasteCode = $('paste');
+  pasteCode.innerHTML = '';
+  pasteCode.appendChild(document.createTextNode(r.facing));
+  const tabSpan = document.createElement('span');
+  tabSpan.className = 'tab-glyph';
+  tabSpan.textContent = '\t';
+  pasteCode.appendChild(tabSpan);
+  pasteCode.appendChild(document.createTextNode(r.family));
+
+  $('copy-btn').disabled = facingMissing;
+  document.querySelector('[data-copy="facing"]').disabled = facingMissing;
+  document.querySelector('[data-copy="family"]').disabled = facingMissing;
+}
+
+$('query').addEventListener('input', () => runSingle(true));
+$('query').addEventListener('blur', () => setTimeout(closeSuggestions, 120));
+$('query').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' && !$('suggest').hidden) {
+    e.preventDefault();
+    highlightSuggestion(activeSuggestIdx + 1);
+  } else if (e.key === 'ArrowUp' && !$('suggest').hidden) {
+    e.preventDefault();
+    highlightSuggestion(activeSuggestIdx - 1);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!$('suggest').hidden && activeSuggestIdx >= 0 && currentSuggestions[activeSuggestIdx]) {
+      $('query').value = currentSuggestions[activeSuggestIdx].raw;
+      closeSuggestions();
+      runSingle(false);
+    } else if (lastSingle && lastSingle.facing !== '—') {
+      closeSuggestions();
+      copyWithFeedback(`${lastSingle.facing}\t${lastSingle.family}`, $('copy-btn'));
+    }
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    if (!$('suggest').hidden) {
+      closeSuggestions();
+    } else {
+      $('query').value = '';
+      runSingle(false);
+    }
   }
 });
 
-runSingle();
-</script>
-</body>
+$('clear-btn').addEventListener('click', () => {
+  $('query').value = '';
+  runSingle(false);
+  $('query').focus();
+});
+
+document.querySelector('[data-copy="facing"]').addEventListener('click', e => {
+  if (lastSingle) copyWithFeedback(lastSingle.facing, e.currentTarget);
+});
+document.querySelector('[data-copy="family"]').addEventListener('click', e => {
+  if (lastSingle) copyWithFeedback(lastSingle.family, e.currentTarget);
+});
+$('copy-btn').addEventListener('click', e => {
+  if (lastSingle) copyWithFeedback(`${lastSingle.facing}\t${lastSingle.family}`, e.currentTarget);
+});
+
+/* --- Batch Lookup --- */
+function runBatch() {
+  const rawLines = $('batch-input').value.split(/\r?\n/);
+  const entries = [];
+
+  for (const line of rawLines) {
+    if (!line.trim()) continue;
+    if (line.includes('\t')) {
+      const cols = line.split('\t');
+      const val = (cols[0].trim() || cols.find(c => c.trim()) || '').trim();
+      if (!val) continue;
+      entries.push({
+        raw: val,
+        extraColsTrimmed: cols.filter(c => c.trim().length > 0).length > 1
+      });
+    } else {
+      entries.push({ raw: line.trim(), extraColsTrimmed: false });
+    }
+  }
+
+  const tbody = $('batch-rows');
+  tbody.innerHTML = '';
+  lastBatchRows = [];
+
+  if (!entries.length) {
+    $('batch-out').hidden = true;
+    $('batch-stats').textContent = '';
+    return;
+  }
+
+  let reviewCount = 0;
+
+  entries.forEach((entry, idx) => {
+    const r = evaluateVendorColor(entry.raw);
+    if (r.underReview) reviewCount++;
+    const statusText = r.underReview ? 'Under review' : 'Matched';
+    lastBatchRows.push({
+      raw: entry.raw,
+      facing: r.facing,
+      family: r.family,
+      underReview: r.underReview,
+      status: statusText,
+      via: r.via
+    });
+
+    const tr = document.createElement('tr');
+    if (r.underReview) tr.classList.add('is-missing');
+
+    const tdN = document.createElement('td');
+    tdN.className = 'col-n';
+    tdN.textContent = idx + 1;
+    tr.appendChild(tdN);
+
+    const tdRaw = document.createElement('td');
+    tdRaw.className = 'raw';
+    tdRaw.appendChild(document.createTextNode(entry.raw));
+    if (entry.extraColsTrimmed) {
+      const hint = document.createElement('span');
+      hint.className = 'split-hint';
+      hint.textContent = 'Used first pasted column';
+      tdRaw.appendChild(hint);
+    }
+    tr.appendChild(tdRaw);
+
+    const tdFacing = document.createElement('td');
+    tdFacing.className = 'facing';
+    tdFacing.textContent = r.facing;
+    tr.appendChild(tdFacing);
+
+    const tdFam = document.createElement('td');
+    tdFam.className = 'fam';
+    const famWrap = document.createElement('span');
+    famWrap.className = 'fam-cell';
+    if (!r.underReview) famWrap.appendChild(createSwatch(r.family, r.facing));
+    famWrap.appendChild(document.createTextNode(r.family));
+    tdFam.appendChild(famWrap);
+    tr.appendChild(tdFam);
+
+    const tdStatus = document.createElement('td');
+    tdStatus.className = 'col-status';
+    const pill = document.createElement('span');
+    pill.className = 'status-pill ' + (r.underReview ? 'is-review' : 'is-matched');
+    pill.textContent = statusText;
+    tdStatus.appendChild(pill);
+    if (!r.underReview && r.via) {
+      const viaSpan = document.createElement('span');
+      viaSpan.className = 'via-hint';
+      viaSpan.textContent = r.via;
+      tdStatus.appendChild(viaSpan);
+    }
+    tr.appendChild(tdStatus);
+
+    tbody.appendChild(tr);
+  });
+
+  const matchedCount = entries.length - reviewCount;
+  $('batch-stats').textContent = reviewCount > 0
+    ? `${entries.length} converted · ${matchedCount} matched · ${reviewCount} under review`
+    : `${entries.length} converted · all matched`;
+
+  $('copy-missing').disabled = reviewCount === 0;
+  const note = $('batch-note');
+  if (reviewCount > 0) {
+    note.textContent = `${reviewCount} ${reviewCount === 1 ? 'color is' : 'colors are'} marked Under review.`;
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
+
+  $('batch-out').hidden = false;
+}
+
+$('batch-run').addEventListener('click', runBatch);
+$('batch-clear').addEventListener('click', () => {
+  $('batch-input').value = '';
+  $('batch-rows').innerHTML = '';
+  $('batch-out').hidden = true;
+  $('batch-stats').textContent = '';
+  lastBatchRows = [];
+});
+$('batch-input').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runBatch();
+  }
+});
+
+$('copy-facing-col').addEventListener('click', e => {
+  if (lastBatchRows.length) copyWithFeedback(lastBatchRows.map(r => r.facing).join('\n'), e.currentTarget);
+});
+$('copy-family-col').addEventListener('click', e => {
+  if (lastBatchRows.length) copyWithFeedback(lastBatchRows.map(r => r.family).join('\n'), e.currentTarget);
+});
+$('copy-tsv').addEventListener('click', e => {
+  if (lastBatchRows.length) copyWithFeedback(lastBatchRows.map(r => `${r.facing}\t${r.family}`).join('\n'), e.currentTarget);
+});
+$('copy-all').addEventListener('click', e => {
+  if (lastBatchRows.length) {
+    copyWithFeedback(lastBatchRows.map(r => `${r.raw}\t${r.facing}\t${r.family}\t${r.status}`).join('\n'), e.currentTarget);
+  }
+});
+$('copy-missing').addEventListener('click', e => {
+  const reviewOnly = lastBatchRows.filter(r => r.underReview);
+  if (reviewOnly.length) copyWithFeedback(reviewOnly.map(r => r.raw).join('\n'), e.currentTarget);
+});
+$('download-csv').addEventListener('click', () => {
+  if (!lastBatchRows.length) return;
+  const csvCell = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [
+    ['Vendor Color', 'Customer Facing Color', 'Color Family', 'Status', 'Resolved Via'].map(csvCell).join(','),
+    ...lastBatchRows.map(r => [r.raw, r.facing, r.family, r.status, r.via || ''].map(csvCell).join(','))
+  ];
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'color-lookup-export.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+/* ---------------- Data Sources Management ---------------- */
+
+let customSources = [];
+
+/* Automatically converts Google Sheets "Publish to web" HTML links or regular Sheet links into CSV export endpoints */
+function normalizePublishedCsvUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const u = new URL(trimmed);
+    if (u.hostname.includes('docs.google.com') && u.pathname.includes('/spreadsheets/')) {
+      // Case 1: Published link (/spreadsheets/d/e/2PACX-.../pubhtml or /pub)
+      if (u.pathname.includes('/d/e/')) {
+        u.pathname = u.pathname.replace(/\/pubhtml\/?$/i, '/pub');
+        u.searchParams.set('output', 'csv');
+        return u.toString();
+      }
+      // Case 2: Standard Google Sheet share/edit link (/spreadsheets/d/<ID>/edit#gid=0)
+      const idMatch = u.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (idMatch && !u.pathname.endsWith('/export')) {
+        const sheetId = idMatch[1];
+        const gidFromHash = (u.hash.match(/gid=(\d+)/) || [])[1];
+        const gid = u.searchParams.get('gid') || gidFromHash || '0';
+        return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+      }
+    }
+    return trimmed;
+  } catch (e) {
+    return trimmed;
+  }
+}
+
+function loadSavedSources() {
+  const saved = [];
+  const seenUrls = new Set();
+
+  // 1. Preconfigured permanent sources
+  for (const item of PRECONFIGURED_SOURCES) {
+    if (!item || !item.url) continue;
+    const normUrl = normalizePublishedCsvUrl(item.url);
+    if (!seenUrls.has(normUrl)) {
+      seenUrls.add(normUrl);
+      saved.push({
+        name: item.name || `Published Sheet ${saved.length + 1}`,
+        url: normUrl,
+        locked: Boolean(item.locked)
+      });
+    }
+  }
+
+  // 2. User-added sources in localStorage (v2 object format + backwards compatibility with legacy string array)
+  try {
+    const rawV2 = localStorage.getItem(STORAGE_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2);
+      if (Array.isArray(parsed)) {
+        parsed.forEach(item => {
+          const rawU = typeof item === 'string' ? item : item?.url;
+          if (!rawU) return;
+          const normUrl = normalizePublishedCsvUrl(rawU);
+          if (!seenUrls.has(normUrl)) {
+            seenUrls.add(normUrl);
+            saved.push({
+              name: (typeof item === 'object' && item?.name) || `Published Sheet ${saved.length + 1}`,
+              url: normUrl,
+              locked: false
+            });
+          }
+        });
+      }
+    } else {
+      const rawLegacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      const parsedLegacy = rawLegacy ? JSON.parse(rawLegacy) : [];
+      if (Array.isArray(parsedLegacy)) {
+        parsedLegacy.forEach(u => {
+          if (typeof u !== 'string' || !u.trim()) return;
+          const normUrl = normalizePublishedCsvUrl(u);
+          if (!seenUrls.has(normUrl)) {
+            seenUrls.add(normUrl);
+            saved.push({
+              name: `Published Sheet ${saved.length + 1}`,
+              url: normUrl,
+              locked: false
+            });
+          }
+        });
+      }
+    }
+  } catch (e) {}
+
+  return saved;
+}
+
+function saveSourcesToStorage() {
+  try {
+    const serializable = customSources
+      .filter(s => !s.locked)
+      .map(s => ({ name: s.name, url: s.url }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+  } catch (e) {}
+}
+
+function parseCsv(text) {
+  const cleanText = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < cleanText.length; i++) {
+    const ch = cleanText[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (cleanText[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && cleanText[i + 1] === '\n') i++;
+      row.push(field);
+      field = '';
+      if (row.some(c => c.trim().length > 0)) rows.push(row);
+      row = [];
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    if (row.some(c => c.trim().length > 0)) rows.push(row);
+  }
+  return rows;
+}
+
+function findColumnByPriority(headers, priorityGroups) {
+  for (const group of priorityGroups) {
+    const idx = headers.findIndex(h => group.includes(h));
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+function rebuildDualLookupIndexes() {
+  exactSourceMap.clear();
+  strippedSourceMap.clear();
+  sourceSuggestPool = [];
+
+  let readySheets = 0;
+  let totalRowsLoaded = 0;
+
+  for (const src of customSources) {
+    if (src.status !== 'ready' || !src.entries) continue;
+    readySheets++;
+    totalRowsLoaded += src.count;
+
+    for (const entry of src.entries) {
+      const payload = {
+        raw: entry.raw,
+        facing: entry.facing,
+        family: entry.family,
+        sourceName: src.name
+      };
+      if (!exactSourceMap.has(entry.key)) {
+        exactSourceMap.set(entry.key, payload);
+        sourceSuggestPool.push({
+          key: entry.key,
+          raw: entry.raw,
+          facing: entry.facing,
+          family: entry.family,
+          sourceName: src.name
+        });
+      }
+      if (entry.strippedKey && !strippedSourceMap.has(entry.strippedKey)) {
+        strippedSourceMap.set(entry.strippedKey, payload);
+      }
+    }
+  }
+
+  $('boot-status').textContent = readySheets > 0
+    ? `Built-in engine + ${readySheets} published ${readySheets === 1 ? 'source' : 'sources'} (${totalRowsLoaded.toLocaleString()} colors)`
+    : 'Built-in engine active';
+
+  if ($('query').value.trim()) runSingle(false);
+  if (!$('batch-out').hidden && $('batch-input').value.trim()) runBatch();
+}
+
+function renderSourcesList() {
+  const ul = $('source-list');
+  ul.innerHTML = '';
+
+  const builtinLi = document.createElement('li');
+  builtinLi.innerHTML = `
+    <span class="src-dot" aria-hidden="true"></span>
+    <span class="src-name">Built-in color engine</span>
+    <span class="src-url">Shortform, multilingual &amp; 30-char dictionary rules (always active with sheets)</span>
+    <span class="src-meta">Active</span>
+  `;
+  ul.appendChild(builtinLi);
+
+  customSources.forEach((src, idx) => {
+    const li = document.createElement('li');
+    const dot = document.createElement('span');
+    dot.className = 'src-dot' + (src.status === 'loading' ? ' is-loading' : src.status === 'error' ? ' is-error' : '');
+    li.appendChild(dot);
+
+    const name = document.createElement('span');
+    name.className = 'src-name';
+    name.textContent = src.name;
+    li.appendChild(name);
+
+    const urlSpan = document.createElement('span');
+    urlSpan.className = 'src-url';
+    urlSpan.textContent = src.url;
+    urlSpan.title = src.url;
+    li.appendChild(urlSpan);
+
+    const meta = document.createElement('span');
+    meta.className = 'src-meta';
+    meta.textContent = src.status === 'loading'
+      ? 'Loading…'
+      : src.status === 'error'
+      ? 'Failed'
+      : `${src.count.toLocaleString()} colors · Active`;
+    li.appendChild(meta);
+
+    if (!src.locked) {
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn-secondary btn-sm';
+      removeBtn.textContent = 'Remove';
+      removeBtn.addEventListener('click', () => {
+        customSources.splice(idx, 1);
+        saveSourcesToStorage();
+        rebuildDualLookupIndexes();
+        renderSourcesList();
+        recordRefreshTimestamp();
+      });
+      li.appendChild(removeBtn);
+    }
+
+    if (src.error) {
+      const err = document.createElement('span');
+      err.className = 'src-err';
+      err.textContent = src.error;
+      li.appendChild(err);
+    }
+
+    ul.appendChild(li);
+  });
+}
+
+async function fetchSource(src) {
+  src.status = 'loading';
+  src.error = '';
+  renderSourcesList();
+
+  try {
+    const res = await fetch(src.url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+
+    if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+      throw new Error('Link returned an HTML page instead of CSV. Make sure the Google Sheet is published to the web as CSV.');
+    }
+
+    const rows = parseCsv(text);
+    if (rows.length < 2) throw new Error('CSV appears empty.');
+
+    const headers = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, ' '));
+
+    const colorIdx = findColumnByPriority(headers, [
+      ['color', 'vendor color', 'vendor_color', 'raw color', 'raw_color', 'raw_input', 'supplier color', 'original color']
+    ]);
+
+    // Prioritizes "Correct Customer Facing Color" (Col D) -> "Customer Facing Color" -> "Notes 2" (Col B)
+    const facingIdx = findColumnByPriority(headers, [
+      ['correct customer facing color', 'updated customer facing color', 'final customer facing color'],
+      ['customer facing color', 'customer_facing_color', 'customer-facing color', 'facing color', 'facing', 'clean color'],
+      ['notes 2', 'notes2', 'notes']
+    ]);
+
+    // Prioritizes "Updated Color Family" (Col E) -> "Color Family" (Col C)
+    const famIdx = findColumnByPriority(headers, [
+      ['updated color family', 'correct color family', 'new color family', 'final color family'],
+      ['color family', 'color_family', 'color-family', 'family']
+    ]);
+
+    if (colorIdx === -1 || famIdx === -1) {
+      throw new Error('Missing required "COLOR" and "Color Family" (or "Updated Color Family") columns.');
+    }
+
+    const entries = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const rawColor = (r[colorIdx] || '').trim();
+      const rawFam = (r[famIdx] || '').trim();
+      if (!rawColor || !rawFam) continue;
+
+      const rawFacing = facingIdx >= 0 && (r[facingIdx] || '').trim()
+        ? r[facingIdx].trim()
+        : rawColor;
+
+      const key = cleanPunctuation(rawColor.toLowerCase());
+      if (!key) continue;
+
+      // Fast stripped key for matching SKU-prefixed vendor variants against this sheet row
+      const quickStripped = cleanPunctuation(
+        rawColor
+          .replace(/\bNudes?\b/gi, 'Tan')
+          .replace(/&/g, ' and ')
+          .replace(/\b\d+\b/g, ' ')
+          .toLowerCase()
+      );
+
+      entries.push({
+        raw: rawColor,
+        key,
+        strippedKey: quickStripped || key,
+        facing: sanitizeCustomerFacing(rawFacing),
+        family: sanitizeColorFamily(rawFam)
+      });
+    }
+
+    src.entries = entries;
+    src.count = entries.length;
+    src.status = 'ready';
+  } catch (err) {
+    src.status = 'error';
+    src.error = err.message || 'Could not load published CSV.';
+  }
+  renderSourcesList();
+}
+
+async function refreshAllSources() {
+  const btn = $('refresh-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin" aria-hidden="true">↻</span> Refreshing…';
+  if (customSources.length > 0) {
+    await Promise.all(customSources.map(fetchSource));
+  }
+  rebuildDualLookupIndexes();
+  recordRefreshTimestamp();
+  btn.disabled = false;
+  btn.textContent = 'Refresh data';
+}
+
+$('source-add').addEventListener('click', async () => {
+  const labelInput = $('source-label');
+  const urlInput = $('source-url');
+  const msg = $('source-msg');
+  const rawUrl = urlInput.value.trim();
+  const customName = labelInput.value.trim();
+
+  msg.className = 'status';
+  msg.textContent = '';
+
+  if (!rawUrl) {
+    msg.classList.add('status-error');
+    msg.textContent = 'Enter a published Google Sheet or CSV URL first.';
+    return;
+  }
+
+  const normalizedUrl = normalizePublishedCsvUrl(rawUrl);
+  if (customSources.some(s => s.url === normalizedUrl)) {
+    msg.classList.add('status-error');
+    msg.textContent = 'This published CSV source is already linked.';
+    return;
+  }
+
+  const srcObj = {
+    name: customName || `Published Sheet ${customSources.length + 1}`,
+    url: normalizedUrl,
+    locked: false,
+    status: 'loading',
+    count: 0,
+    entries: [],
+    error: ''
+  };
+  customSources.push(srcObj);
+  saveSourcesToStorage();
+  urlInput.value = '';
+  labelInput.value = '';
+
+  await fetchSource(srcObj);
+  rebuildDualLookupIndexes();
+  recordRefreshTimestamp();
+
+  if (srcObj.status === 'ready') {
+    msg.textContent = `Added ${srcObj.count.toLocaleString()} colors from "${srcObj.name}". Both built-in engine and sheet lookup are active.`;
+  } else {
+    msg.classList.add('status-error');
+    msg.textContent = `Could not read sheet: ${srcObj.error}`;
+  }
+});
+
+$('source-url').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    $('source-add').click();
+  }
+});
+
+$('refresh-btn').addEventListener('click', refreshAllSources);
+
+(function init() {
+  customSources = loadSavedSources().map(s => ({
+    name: s.name,
+    url: s.url,
+    locked: s.locked,
+    status: 'loading',
+    count: 0,
+    entries: [],
+    error: ''
+  }));
+  renderSourcesList();
+  rebuildDualLookupIndexes();
+  renderRefreshAttribution();
+  if (customSources.length > 0) {
+    refreshAllSources();
+  }
+})();
+    </script>
+  </body>
 </html>
