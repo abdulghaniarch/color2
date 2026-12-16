@@ -2033,11 +2033,15 @@ function stripNoise(text, expandedLog) {
   return out.join(' ');
 }
 
-function familyFromFacing(facing) {
+function matchFamilyFromFacing(facing) {
   for (const [match, fam] of FAMILY_RULES) {
     if (hasWordOrPhrase(facing, match)) return fam;
   }
-  return 'Other';
+  return null;
+}
+
+function familyFromFacing(facing) {
+  return matchFamilyFromFacing(facing) || 'Multi';
 }
 
 function legacyExtract(raw) {
@@ -2163,7 +2167,7 @@ function senseFacing(raw, expandedLog) {
 
 function processColorRules(rawInput) {
   if (!rawInput || !rawInput.trim()) {
-    return { facing: '—', family: '—', confidence: 0, charLen: 0, detected: 'none', candidates: [] };
+    return { facing: '—', family: '—', familyMatched: false, confidence: 0, charLen: 0, detected: 'none', candidates: [] };
   }
 
   const original = rawInput.trim();
@@ -2171,8 +2175,10 @@ function processColorRules(rawInput) {
   const legacy = legacyExtract(original);
   const sense = senseFacing(original, expandedLog);
 
+  const matchedLegacyFamily = matchFamilyFromFacing(legacy);
   let facing = legacy;
-  let family = familyFromFacing(facing);
+  let family = matchedLegacyFamily || 'Multi';
+  let familyMatched = Boolean(matchedLegacyFamily);
   let confidence = 70;
   let detected = 'legacy fallback';
   let candidates = [];
@@ -2180,6 +2186,7 @@ function processColorRules(rawInput) {
   if (sense) {
     facing = sense.facing;
     family = sense.family;
+    familyMatched = true;
     confidence = sense.confidence;
     detected = 'built-in engine';
     candidates = sense.candidates || [];
@@ -2188,13 +2195,15 @@ function processColorRules(rawInput) {
   }
 
   if (facing === '—') {
-    family = 'Other';
+    family = 'Multi';
+    familyMatched = false;
     confidence = 0;
   }
 
   return {
     facing,
     family,
+    familyMatched,
     confidence,
     charLen: facing === '—' ? 0 : facing.length,
     detected,
@@ -2284,7 +2293,7 @@ function lookupInDataSources(rawInput) {
           resolvedParts.push({ facing: sHit.facing, family: sHit.family, ok: true });
         } else {
           const eRes = processColorRules(part);
-          if (eRes.facing !== '—' && eRes.family !== 'Other' && eRes.confidence >= 90) {
+          if (eRes.facing !== '—' && eRes.familyMatched && eRes.confidence >= 90) {
             resolvedParts.push({ facing: eRes.facing, family: eRes.family, ok: true });
           } else {
             resolvedParts.push({ ok: false });
@@ -2317,7 +2326,7 @@ function evaluateVendorColor(rawInput) {
   const engineRes = processColorRules(rawInput);
   const words = cleanPunctuation(engineRes.facing.toLowerCase()).split(/\s+/).filter(Boolean);
   const allWordsKnown = words.length > 0 && words.every(w => KNOWN_VOCAB_WORDS.has(w));
-  const engineConfident = engineRes.facing !== '—' && engineRes.family !== 'Other' && (engineRes.confidence >= 90 || allWordsKnown);
+  const engineConfident = engineRes.facing !== '—' && engineRes.familyMatched && (engineRes.confidence >= 90 || allWordsKnown);
 
   const sourceHit = lookupInDataSources(rawInput);
 
@@ -2328,13 +2337,13 @@ function evaluateVendorColor(rawInput) {
     }
 
     let family = sanitizeColorFamily(sourceHit.family);
-    if (family === 'Other' && engineRes.family !== 'Other') {
+    if (family === 'Other' && engineRes.familyMatched) {
       family = engineRes.family;
     } else if (
       family === 'Multi' &&
       engineConfident &&
       engineRes.family !== 'Multi' &&
-      engineRes.family !== 'Other' &&
+      engineRes.familyMatched &&
       !/\b(multi|multicolor|rainbow|tie dye|combo)\b/i.test(facing) &&
       (engineRes.candidates ? engineRes.candidates.length < 3 : true)
     ) {
@@ -2344,6 +2353,11 @@ function evaluateVendorColor(rawInput) {
       }
     }
 
+    const unresolvedFamily = family === 'Other';
+    if (unresolvedFamily) {
+      family = 'Multi';
+    }
+
     const viaLabel = sourceHit.matchKind === 'exact'
       ? `${sourceHit.sourceName} + Built-in rules`
       : `${sourceHit.sourceName} + Built-in engine`;
@@ -2351,7 +2365,7 @@ function evaluateVendorColor(rawInput) {
     return {
       facing,
       family,
-      underReview: facing === '—' || family === 'Other',
+      underReview: facing === '—' || unresolvedFamily,
       via: viaLabel
     };
   }
